@@ -29,16 +29,19 @@ const TOOLS = [
 const SIGNALS = [
   ['#2e8b46', 'Building RAG & AI-agent applications'],
   ['#D86A50', 'Exploring LangGraph multi-agent systems'],
-  ['#b29245', '3rd year, B.Tech Computer Science'],
+  ['#b29245', 'B.Tech Computer Science'],
   ['#5a7d9a', 'Open to AI/ML & GenAI internships'],
 ];
 
 export default function Home() {
   return (
     <main id="home" className="profile-page">
+      {/* Banner */}
+
       {/* HERO */}
       <section id="hero" className="hero-section">
         <div className="profile-container hero-layout">
+          <img className="hero-banner" src="/assets/sakura-bridge.gif" alt="Sakura bridge" />
           <div className="profile-row">
             <div className="hero-head">
               <Lightbox />
@@ -54,11 +57,6 @@ export default function Home() {
               I turn <em className="em-accent">“can you build this?”</em> into systems that
               actually run.
             </p>
-            <p className="bio">
-              A Computer Science engineer building AI applications, RAG systems, intelligent
-              agents and machine learning solutions — with care for the details that make AI
-              useful in production.
-            </p>
             <p className="meta">
               <span className="meta-item">
                 <PinIcon />
@@ -71,20 +69,6 @@ export default function Home() {
                 </a>
               </span>
             </p>
-            <div className="actions">
-              <a
-                className="primary-action"
-                href="mailto:aakashsahuu0188@gmail.com"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Get in touch <span className="arrow">↗</span>
-              </a>
-              <Link className="secondary-action" href="/work">
-                See the work →
-              </Link>
-            </div>
-
             <nav className="social-rail" aria-label="Social links">
               <a
                 className="social-option"
@@ -112,19 +96,45 @@ export default function Home() {
             </nav>
           </div>
 
-          <aside className="live-card">
-            <div className="live-head">
-              <span className="live-dot" /> Right now
+          <div className="hero-side">
+            <div className="profile-actions">
+              <a
+                className="primary-action"
+                href="mailto:aakashsahuu0188@gmail.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Get in touch <span className="arrow">↗</span>
+              </a>
+              <Link className="secondary-action" href="/work">
+                See the work →
+              </Link>
+              <div className="resume-row">
+                <a
+                  className="resume-action"
+                  href="https://drive.google.com/file/d/1m6JWeoANQeg-Ixi5v7pjJN0eKaa9Qvyr/view?usp=drivesdk"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Resume <span className="arrow">↗</span>
+                </a>
+              </div>
             </div>
-            <ul className="signals">
-              {SIGNALS.map(([color, text]) => (
-                <li className="signal" key={text}>
-                  <span className="signal-dot" style={{ background: color }} />
-                  <span>{text}</span>
-                </li>
-              ))}
-            </ul>
-          </aside>
+
+            <aside className="live-card">
+              <div className="live-head">
+                <span className="live-dot" /> Right now
+              </div>
+              <ul className="signals">
+                {SIGNALS.map(([color, text]) => (
+                  <li className="signal" key={text}>
+                    <span className="signal-dot" style={{ background: color }} />
+                    <span>{text}</span>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          </div>
         </div>
       </section>
 

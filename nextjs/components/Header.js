@@ -66,11 +66,10 @@ export default function Header() {
         className={`site-nav profile-container${ready ? ' nav-ready' : ''}${open ? ' nav-open' : ''}`}
         ref={navRef}
       >
-        <Link href="/" className="brand">
+        <Link href="/" className="brand" aria-label="Home">
           <span className="brand-mark">
             <Image src={brandPhoto} alt="" width={30} height={30} priority />
           </span>
-          Aakash Gupta
         </Link>
 
         <ul className={`nav-links${open ? ' is-open' : ''}`} id="nav-links">

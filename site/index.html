@@ -15,7 +15,7 @@
 
 <header class="site-header">
   <nav class="site-nav profile-container">
-    <a href="#home" class="brand"><span class="brand-mark"><img src="assets/photo.jpg" alt=""></span>Aakash Gupta</a>
+    <a href="#home" class="brand" aria-label="Home"><span class="brand-mark"><img src="assets/photo.jpg" alt=""></span></a>
     <ul class="nav-links" id="nav-links">
       <li><a href="#home" class="nav-active">Home</a></li>
       <li><a href="work.html">Work</a></li>
@@ -23,6 +23,7 @@
       <li><a href="#contact">Contact</a></li>
     </ul>
     <div class="nav-actions">
+      <a class="resume-action" href="resume.html">Resume <span class="arrow">↗</span></a>
       <a class="book" href="mailto:aakashsahuu0188@gmail.com" target="_blank" rel="noopener">Let's talk <span class="arrow">↗</span></a>
     </div>
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
@@ -34,9 +35,12 @@
 
 <main id="home" class="profile-page">
 
+  <!-- Small decorative mountain scene — no text or data. -->
+
   <!-- HERO -->
   <section id="hero" class="hero-section">
     <div class="profile-container hero-layout">
+      <img class="hero-banner" src="assets/sakura-bridge.gif" alt="Sakura bridge">
       <div class="profile-row">
         <div class="hero-head">
           <button class="avatar-button" id="avatar-button" aria-label="Open Aakash Gupta profile picture">
@@ -48,7 +52,6 @@
           </div>
         </div>
         <p class="statement">I turn <em class="em-accent">“can you build this?”</em> into systems that actually run.</p>
-        <p class="bio">A Computer Science engineer building AI applications, RAG systems, intelligent agents and machine learning solutions — with care for the details that make AI useful in production.</p>
         <p class="meta">
           <span class="meta-item">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
@@ -92,7 +95,7 @@
         <ul class="signals">
           <li class="signal"><span class="signal-dot" style="background:#2e8b46;"></span><span>Building RAG &amp; AI-agent applications</span></li>
           <li class="signal"><span class="signal-dot" style="background:#D86A50;"></span><span>Exploring LangGraph multi-agent systems</span></li>
-          <li class="signal"><span class="signal-dot" style="background:#b29245;"></span><span>3rd year, B.Tech Computer Science</span></li>
+          <li class="signal"><span class="signal-dot" style="background:#b29245;"></span><span>B.Tech Computer Science</span></li>
           <li class="signal"><span class="signal-dot" style="background:#5a7d9a;"></span><span>Open to AI/ML &amp; GenAI internships</span></li>
         </ul>
       </aside>

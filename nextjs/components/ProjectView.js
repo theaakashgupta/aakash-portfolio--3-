@@ -73,41 +73,62 @@ export default function ProjectView({ project }) {
 
   return (
     <main className="profile-page">
+      {project.screenshot && (
+        <div className="project-shot">
+          <img src={project.screenshot} alt={`${project.title} interface`} />
+        </div>
+      )}
+
       <section className={`project-hero ${project.grad}`}>
         <div className="profile-container hero-inner">
-          <span className="hero-label">{project.label}</span>
-          <h1>{project.title}</h1>
-          <p className="hero-summary">{project.summary}</p>
-          <div className="hero-meta">
-            <span className={`badge ${project.status}`}>
-              <span className="pulse" />
-              {STATUS_TEXT[project.status]}
-            </span>
-          </div>
-          <div className="video-tags hero-tags">
-            {project.tags.map((t) => (
-              <span className="video-tag" key={t}>
-                {t}
+          <div className="hero-copy">
+            <span className="hero-label">{project.label}</span>
+            <h1>{project.title}</h1>
+            <p className="hero-summary">{project.summary}</p>
+            <div className="hero-meta">
+              <span className={`badge ${project.status}`}>
+                <span className="pulse" />
+                {STATUS_TEXT[project.status]}
               </span>
-            ))}
+            </div>
+            <div className="video-tags hero-tags">
+              {project.tags.map((t) => (
+                <span className="video-tag" key={t}>
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className="hero-actions">
+              {project.demo && (
+                <a className="hero-btn primary" href={project.demo} target="_blank" rel="noopener noreferrer">
+                  Open live demo <span className="arrow">↗</span>
+                </a>
+              )}
+              {project.github && (
+                <a className="hero-btn ghost" href={project.github} target="_blank" rel="noopener noreferrer">
+                  View source <span className="arrow">↗</span>
+                </a>
+              )}
+              {!project.demo && !project.github && (
+                <span className="hero-btn ghost" aria-disabled="true">
+                  Repo &amp; demo link coming soon
+                </span>
+              )}
+            </div>
           </div>
-          <div className="hero-actions">
-            {project.demo && (
-              <a className="hero-btn primary" href={project.demo} target="_blank" rel="noopener noreferrer">
-                Open live demo <span className="arrow">↗</span>
-              </a>
-            )}
-            {project.github && (
-              <a className="hero-btn ghost" href={project.github} target="_blank" rel="noopener noreferrer">
-                View source <span className="arrow">↗</span>
-              </a>
-            )}
-            {!project.demo && !project.github && (
-              <span className="hero-btn ghost" aria-disabled="true">
-                Repo &amp; demo link coming soon
-              </span>
-            )}
-          </div>
+
+          {project.video && (
+            <video
+              className="hero-video"
+              src={project.video}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label={`Demo preview of ${project.title}`}
+            />
+          )}
         </div>
       </section>
 
@@ -115,6 +136,15 @@ export default function ProjectView({ project }) {
         <Link className="back-link" href="/work">
           ← All work
         </Link>
+
+        {project.video && (
+          <section className="proj-video">
+            <h2 className="proj-h2">Watch the demo</h2>
+            <video controls preload="metadata" playsInline src={project.video}>
+              Your browser does not support embedded video.
+            </video>
+          </section>
+        )}
 
         <div className="proj-layout">
           <aside className="proj-side">

@@ -24,6 +24,7 @@ export const projects = [
       "Streamlit"
     ],
     "demo": "https://multi-agent-research-system-aqewssxctmpu5r45pgrxut.streamlit.app/",
+    "cover": "/assets/multi-agent-research-cover.jpg",
     "github": "https://github.com/theaakashgupta",
     "also": "Multi-Agent AI System for Automated Web Research and Report Generation",
     "sections": [
@@ -211,6 +212,9 @@ export const projects = [
       "FastAPI"
     ],
     "demo": "https://codewithskyies-movie-recommendation-system-streamlit-app-nxrndo.streamlit.app/",
+    "video": "/assets/movie-recommendation-demo.mp4",
+    "screenshot": "/assets/movie-recommendation-screenshot.jpg",
+    "cover": "/assets/movie-recommendation-cover.jpg",
     "github": "https://github.com/theaakashgupta",
     "also": "Content-based filtering with cosine similarity",
     "sections": [
@@ -295,8 +299,8 @@ export const projects = [
     ],
     "mono": "MOV",
     "cardBadge": "built",
-    "chip": "▶ Live demo",
-    "timeLabel": "Open app",
+    "chip": "▶ Demo video",
+    "timeLabel": "Watch video",
     "playAria": "Watch demo of Movie Recommendation System"
   },
   {
@@ -314,6 +318,7 @@ export const projects = [
       "Pydantic"
     ],
     "demo": "https://mental-health-score-1-jswj.onrender.com/",
+    "cover": "/assets/mental-health-cover.jpg",
     "github": "https://github.com/theaakashgupta/mental-health-score",
     "also": "Regression over the Student Social Media and Mental Health dataset",
     "sections": [
