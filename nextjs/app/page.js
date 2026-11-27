@@ -112,7 +112,7 @@ export default function Home() {
               <div className="resume-row">
                 <a
                   className="resume-action"
-                  href="https://drive.google.com/file/d/1m6JWeoANQeg-Ixi5v7pjJN0eKaa9Qvyr/view?usp=drivesdk"
+                  href="/assets/resume.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
