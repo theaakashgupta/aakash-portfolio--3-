@@ -92,10 +92,14 @@ export function createFootballGame(canvas, hooks = {}) {
   const SCORE_LIMIT = 3;
 
   const ball = { x: 0, y: 0, vx: 0, vy: 0, r: 3 };
-  const you = { x: 0, y: 0, vx: 0, vy: 0, r: 5.5, speed: 2.7, anim: 0, moving: false };
-  const cpu = { x: 0, y: 0, vx: 0, vy: 0, r: 5.5, speed: 2.35, anim: 0, moving: false };
+  const you = { x: 0, y: 0, vx: 0, vy: 0, r: 5.5, speed: 2.7, anim: 0, moving: false, z: 0, vz: 0, kickReq: false, kickAnim: 0, wait: 0 };
+  const cpu = { x: 0, y: 0, vx: 0, vy: 0, r: 5.5, speed: 2.35, anim: 0, moving: false, z: 0, vz: 0, kickReq: false, kickAnim: 0, wait: 0 };
 
-  let state = 'attract'; // attract | countdown | playing | over
+  let state = hooks.startReady ? 'ready' : 'attract'; // ready | attract | countdown | playing | over
+  let paused = false;
+  let soundOn = true;
+  let audio = null;
+  const move = { x: 0, y: 0 };
   let scoreYou = 0;
   let scoreCpu = 0;
   let timeLeft = MATCH_SECONDS;
@@ -109,7 +113,31 @@ export function createFootballGame(canvas, hooks = {}) {
 
   let cpuLaneErr = 0;
   const keys = new Set();
-  const pointer = { active: false, x: 0, y: 0 };
+
+  // Small synthesized sound effects (no audio files).
+  function beep(freq, dur, type = 'square', vol = 0.05) {
+    if (!soundOn || typeof window === 'undefined') return;
+    try {
+      if (!audio) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audio = new AC();
+      }
+      if (audio.state === 'suspended') audio.resume();
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + dur);
+      o.connect(g);
+      g.connect(audio.destination);
+      o.start();
+      o.stop(audio.currentTime + dur);
+    } catch (e) {
+      /* sound is optional */
+    }
+  }
 
   const emit = () => {
     if (hooks.onStateChange) hooks.onStateChange({ state, result, scoreYou, scoreCpu });
@@ -134,7 +162,6 @@ export function createFootballGame(canvas, hooks = {}) {
   function resetPositions(kickoffToYou) {
     ball.x = W / 2;
     ball.y = (FT + H) / 2;
-    ball.laneY = null;
     const a = (Math.random() - 0.5) * 0.9 + (kickoffToYou ? Math.PI : 0);
     // Straight line only: the ball travels along the x axis.
     ball.vx = (Math.cos(a) >= 0 ? 1 : -1) * 1.4;
@@ -142,6 +169,7 @@ export function createFootballGame(canvas, hooks = {}) {
     you.x = W * 0.22;
     you.y = (FT + H) / 2;
     you.vx = you.vy = 0;
+    you.z = you.vz = 0;
     cpu.x = W * 0.78;
     cpu.y = (FT + H) / 2;
     cpu.vx = cpu.vy = 0;
@@ -166,38 +194,36 @@ export function createFootballGame(canvas, hooks = {}) {
     p.anim += dt * (p.moving ? 1 : 0.25);
   }
 
-  function collideBall(p) {
+  // The ball only ever travels along the x axis, in a level line between the
+  // two goals. A player touching it blocks it (it stops dead). Pressing KICK
+  // near it sends it straight at the other goal, along the kicker's own lane.
+  function touchBall(p) {
     const dx = ball.x - p.x;
     const dy = ball.y - p.y;
-    const d = Math.hypot(dx, dy) || 0.001;
-    const minD = ball.r + p.r;
-    if (p.cool > 0) {
-      return;
+    const reachY = p.z > 2 ? 16 : 9;
+    // Kick.
+    if (p.kickReq) {
+      p.kickReq = false;
+      if (Math.abs(dx) < 17 && Math.abs(dy) < reachY && !(p.cool > 0)) {
+        const dir = p === you ? 1 : -1;
+        ball.y = clamp(p.y, FT + 8, H - 6);
+        const sp = p === you ? (p.z > 2 ? 8.5 : 7) : 4.6;
+        ball.vx = dir * sp;
+        ball.vy = 0;
+        p.cool = 10;
+        p.kickAnim = 10;
+        cpuLaneErr = (Math.random() - 0.5) * 22;
+        beep(p === you ? 520 : 420, 0.09);
+        return;
+      }
     }
-    if (d >= minD) return;
-    const nx = dx / d;
-    const ny = dy / d;
-    ball.x = p.x + nx * minD;
-    ball.y = p.y + ny * minD;
-    // Straight shot: the ball leaves along the player's own lane, level toward
-    // the opponent's goal (you kick right, the CPU kicks left). It never
-    // angles to the sides, so a shot scores unless the other player is in
-    // the same lane to stop it.
-    const dir = p === you ? 1 : -1;
-    let lane = clamp(p.y, FT + 8, H - 6);
-    const other = p === you ? cpu : you;
-    if (Math.abs(other.y - lane) < 20) {
-      // Shots are aimed away from the other player's lane, so nobody can
-      // block every shot just by standing in the middle.
-      lane = other.y > (FT + H) / 2 ? other.y - 30 : other.y + 30;
-      lane = clamp(lane, FT + 8, H - 6);
+    // Block: stop the ball against the player's body, no sideways push.
+    if (Math.abs(dx) < ball.r + p.r && Math.abs(dy) < 6) {
+      const side = ball.vx !== 0 ? -Math.sign(ball.vx) : Math.sign(dx) || 1;
+      ball.x = p.x + side * (ball.r + p.r);
+      if (Math.abs(ball.vx) > 0.5) beep(180, 0.06, 'triangle');
+      ball.vx = 0;
     }
-    ball.y = clamp(p.y, FT + 8, H - 6);
-    ball.laneY = lane;
-    ball.vx = dir * (p === you ? 7 : 4.4);
-    ball.vy = 0;
-    cpuLaneErr = (Math.random() - 0.5) * 22;
-    p.cool = 14; // frames before this player can touch the ball again
   }
 
   // Computer player. If the ball is coming at it, it slides sideways toward the
@@ -209,6 +235,15 @@ export function createFootballGame(canvas, hooks = {}) {
     const home = (FT + H) / 2;
     const homeX = defendsLeft ? W * 0.22 : W * 0.78;
     const quick = state !== 'playing';
+    // Kick the ball once it has been in reach for a short moment.
+    const nearBall = Math.abs(ball.x - p.x) < 15 && Math.abs(ball.y - p.y) < 8 && Math.abs(ball.vx) < 1;
+    if (nearBall) {
+      p.wait += dt;
+      if (p.wait > (quick ? 6 : 24)) {
+        p.kickReq = true;
+        p.wait = 0;
+      }
+    } else p.wait = 0;
     if (toward) {
       const ty = ball.y + (quick ? 0 : cpuLaneErr);
       const vy = clamp(ty - p.y, -1, 1) * (quick ? 1.8 : 0.4);
@@ -237,11 +272,11 @@ export function createFootballGame(canvas, hooks = {}) {
         if (keys.has('arrowright') || keys.has('d')) ix += 1;
         if (keys.has('arrowup') || keys.has('w')) iy -= 1;
         if (keys.has('arrowdown') || keys.has('s')) iy += 1;
-        if (pointer.active) {
-          steer(you, pointer.x, pointer.y, dt);
+        if (Math.hypot(move.x, move.y) > 0.15) {
+          steer(you, you.x + move.x * 30, you.y + move.y * 30, dt);
         } else if (ix || iy) {
           const n = Math.hypot(ix, iy);
-          steer(you, you.x + (ix / n) * 20, you.y + (iy / n) * 20, dt);
+          steer(you, you.x + (ix / n) * 30, you.y + (iy / n) * 30, dt);
         } else {
           steer(you, you.x, you.y, dt);
         }
@@ -253,8 +288,18 @@ export function createFootballGame(canvas, hooks = {}) {
 
       you.cool = Math.max(0, (you.cool || 0) - dt);
       cpu.cool = Math.max(0, (cpu.cool || 0) - dt);
-      collideBall(you);
-      collideBall(cpu);
+      // Jump physics (visual hop; also widens the kick reach while airborne).
+      if (you.z > 0 || you.vz > 0) {
+        you.vz -= 0.55 * dt;
+        you.z = Math.max(0, you.z + you.vz * dt);
+        if (you.z === 0) you.vz = 0;
+      }
+      you.kickAnim = Math.max(0, you.kickAnim - dt);
+      cpu.kickAnim = Math.max(0, cpu.kickAnim - dt);
+      touchBall(you);
+      touchBall(cpu);
+      you.kickReq = false;
+      cpu.kickReq = false;
       // Keep the two players from stacking on the same spot.
       const px = cpu.x - you.x;
       const py = cpu.y - you.y;
@@ -269,15 +314,7 @@ export function createFootballGame(canvas, hooks = {}) {
 
       // Move ball.
       ball.x += ball.vx * dt;
-      // Slide quickly into the chosen lane right after a kick; the ball
-      // never moves sideways after that.
-      if (ball.laneY != null) {
-        const dy = ball.laneY - ball.y;
-        if (Math.abs(dy) <= 3.5 * dt) {
-          ball.y = ball.laneY;
-          ball.laneY = null;
-        } else ball.y += Math.sign(dy) * 3.5 * dt;
-      }
+      // The ball never leaves its lane: y stays fixed.
 
       // Top / bottom walls.
       if (ball.y < FT + ball.r) {
@@ -328,6 +365,7 @@ export function createFootballGame(canvas, hooks = {}) {
     }
     if (who === 'you') scoreYou += 1;
     else scoreCpu += 1;
+    beep(who === 'you' ? 740 : 220, 0.35, 'sawtooth');
     emit();
     if (scoreYou >= SCORE_LIMIT || scoreCpu >= SCORE_LIMIT) return finish();
     resetPositions(who === 'cpu');
@@ -338,6 +376,7 @@ export function createFootballGame(canvas, hooks = {}) {
 
   function finish() {
     state = 'over';
+    beep(330, 0.5, 'triangle');
     result = scoreYou > scoreCpu ? 'win' : scoreYou < scoreCpu ? 'lose' : 'draw';
     emit();
   }
@@ -449,13 +488,14 @@ export function createFootballGame(canvas, hooks = {}) {
 
   function drawPlayer(p, shirt, skin, hair) {
     const x = Math.round(p.x);
-    const y = Math.round(p.y);
+    const y = Math.round(p.y) - Math.round(p.z || 0);
     const f = Math.floor(p.anim * 6) % 2;
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.fillRect(x - 4, y + 1, 9, 2);
+    ctx.fillRect(x - 4, Math.round(p.y) + 1, 9, 2);
     ctx.fillStyle = skin; // legs
     ctx.fillRect(x - 3, y - 4, 2, 4 + f);
     ctx.fillRect(x + 1, y - 4, 2, 5 - f);
+    if (p.kickAnim > 0) ctx.fillRect(x + (p === you ? 3 : -5), y - 3, 3, 2);
     ctx.fillStyle = '#f2f0e6'; // shorts
     ctx.fillRect(x - 3, y - 7, 6, 3);
     ctx.fillStyle = shirt; // shirt
@@ -505,6 +545,10 @@ export function createFootballGame(canvas, hooks = {}) {
     if (destroyed) return;
     rafId = requestAnimationFrame(frame);
     if (!running) return;
+    if (state === 'ready') {
+      draw();
+      return;
+    }
     const dt = clamp((t - lastT) / 16.667, 0.25, 3);
     lastT = t;
     tick += dt;
@@ -517,8 +561,19 @@ export function createFootballGame(canvas, hooks = {}) {
     draw();
   }
 
+  function kick() {
+    if (state === 'playing') you.kickReq = true;
+  }
+  function jump() {
+    if (state === 'playing' && you.z === 0) {
+      you.vz = 4.2;
+      you.z = 0.01;
+      beep(300, 0.07, 'triangle');
+    }
+  }
+
   function startLoop() {
-    if (running) return;
+    if (paused || running) return;
     running = true;
     lastT = performance.now();
   }
@@ -534,39 +589,17 @@ export function createFootballGame(canvas, hooks = {}) {
     if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'w', 'a', 's', 'd'].includes(k)) {
       e.preventDefault();
       keys.add(k);
+    } else if (k === ' ' || k === 'k') {
+      e.preventDefault();
+      kick();
+    } else if (k === 'j' || k === 'shift') {
+      e.preventDefault();
+      jump();
     }
   }
   function onKeyUp(e) {
     keys.delete(e.key.toLowerCase());
   }
-  function toWorld(e) {
-    const rect = canvas.getBoundingClientRect();
-    return {
-      x: ((e.clientX - rect.left) / rect.width) * W,
-      y: ((e.clientY - rect.top) / rect.height) * H,
-    };
-  }
-  function onPointerDown(e) {
-    if (state !== 'playing') return;
-    pointer.active = true;
-    Object.assign(pointer, toWorld(e));
-    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
-  }
-  function onPointerMove(e) {
-    // A mouse steers just by moving over the pitch (no need to hold a button).
-    // Touch only reports moves while a finger is down.
-    if (!pointer.active) {
-      if (state !== 'playing' || e.pointerType === 'touch') return;
-      pointer.active = true;
-    }
-    Object.assign(pointer, toWorld(e));
-  }
-  function onPointerUp(e) {
-    // Releasing a mouse button keeps steering with the cursor; lifting a finger stops.
-    if (e && e.pointerType === 'mouse' && e.type === 'pointerup') return;
-    pointer.active = false;
-  }
-
   function onVisibility() {
     if (document.hidden) stopLoop();
     else if (inView && !reducedMotionGate()) startLoop();
@@ -584,11 +617,13 @@ export function createFootballGame(canvas, hooks = {}) {
     scoreCpu = 0;
     timeLeft = MATCH_SECONDS;
     result = null;
-    pointer.active = false;
     keys.clear();
+    move.x = move.y = 0;
+    you.kickReq = cpu.kickReq = false;
     resetPositions(true);
     state = 'countdown';
     countdownT = 3;
+    beep(660, 0.12);
     emit();
     startLoop();
   }
@@ -602,10 +637,6 @@ export function createFootballGame(canvas, hooks = {}) {
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', layout);
     document.addEventListener('visibilitychange', onVisibility);
-    canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointermove', onPointerMove);
-    canvas.addEventListener('pointerup', onPointerUp);
-    canvas.addEventListener('pointercancel', onPointerUp);
     if ('IntersectionObserver' in window) {
       observer = new IntersectionObserver((entries) => {
         inView = entries[0].isIntersecting;
@@ -624,6 +655,23 @@ export function createFootballGame(canvas, hooks = {}) {
 
   return {
     start,
+    kick,
+    jump,
+    setMove(x, y) {
+      move.x = clamp(x, -1, 1);
+      move.y = clamp(y, -1, 1);
+    },
+    setSound(v) {
+      soundOn = !!v;
+    },
+    pause() {
+      paused = true;
+      stopLoop();
+    },
+    resume() {
+      paused = false;
+      if (inView && !reducedMotionGate()) startLoop();
+    },
     getState: () => ({ state, result, scoreYou, scoreCpu }),
     destroy() {
       destroyed = true;
@@ -633,10 +681,6 @@ export function createFootballGame(canvas, hooks = {}) {
         window.removeEventListener('keyup', onKeyUp);
         window.removeEventListener('resize', layout);
         document.removeEventListener('visibilitychange', onVisibility);
-        canvas.removeEventListener('pointerdown', onPointerDown);
-        canvas.removeEventListener('pointermove', onPointerMove);
-        canvas.removeEventListener('pointerup', onPointerUp);
-        canvas.removeEventListener('pointercancel', onPointerUp);
       }
       if (observer) observer.disconnect();
     },
