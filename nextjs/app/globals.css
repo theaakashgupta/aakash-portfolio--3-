@@ -786,3 +786,74 @@ a.play-btn:hover{transform:scale(1.08);background:#fff;}
   .resume-head h1,.resume-section h2,.resume-item h3,.resume-chips li{color:#000!important;}
   @page{margin:14mm;}
 }
+
+/* ---------- Pixel football banner ---------- */
+.football-banner{position:relative;overflow:hidden;background:#2e8b46;padding:0;}
+.football-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;}
+.football-banner{cursor:pointer;}
+.football-banner.football-live{touch-action:none;}
+.football-tag{
+  position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--font-mono),monospace;font-size:11px;color:#f5f2e8;
+  background:rgba(20,18,14,.6);border:1px solid rgba(255,255,255,.18);border-radius:999px;
+  padding:3px 9px;pointer-events:none;
+}
+.football-tag-dot{width:6px;height:6px;border-radius:999px;background:#2fd08a;display:inline-block;}
+.football-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.football-result{
+  font-family:var(--font-mono),monospace;font-size:12.5px;color:#f5f2e8;margin:0;
+  background:rgba(20,18,14,.6);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 10px;
+}
+.football-play{
+  position:absolute;right:10px;bottom:10px;
+  font-family:var(--font-mono),monospace;font-size:11px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.12em;color:#fdf8f0;background:#ff6a00;border:1px solid rgba(255,255,255,.25);
+  border-radius:8px;padding:7px 14px;cursor:pointer;transition:background .15s ease,transform .15s ease;
+}
+.football-play:hover{background:var(--accent-2);transform:translateY(-1px);}
+.football-hint{
+  position:absolute;left:10px;bottom:10px;pointer-events:none;
+  font-family:var(--font-mono),monospace;font-size:10.5px;color:rgba(245,242,232,.85);
+  background:rgba(20,18,14,.45);border-radius:6px;padding:3px 8px;
+}
+
+/* ---------- Role line + coding status ---------- */
+.role-line{margin:4px 0 0;display:flex;gap:.4em;align-items:baseline;flex-wrap:wrap;font-family:var(--font-mono),monospace;font-size:13px;color:var(--muted,#6b665c);}
+.role-slot{display:inline-grid;font-weight:600;color:var(--ink,inherit);}
+.role-sizer{grid-area:1/1;visibility:hidden;}
+.role-word{grid-area:1/1;opacity:0;filter:blur(6px);transform:translateY(4px);transition:opacity .28s ease,filter .28s ease,transform .28s ease;}
+.role-word.role-in{opacity:1;filter:blur(0);transform:none;}
+.coding-status{margin:6px 0 0;display:flex;align-items:center;gap:7px;font-family:var(--font-mono),monospace;font-size:11.5px;color:var(--muted,#6b665c);}
+.coding-status strong{font-weight:600;color:var(--ink,inherit);}
+.coding-dot{width:8px;height:8px;border-radius:999px;background:#a8a39a;flex:none;}
+.coding-dot.on{background:#1fa05a;box-shadow:0 0 0 3px rgba(31,160,90,.18);}
+@media (prefers-reduced-motion: reduce){.role-word{transition:none;}}
+.coding-status{flex-wrap:wrap;}
+.coding-chips{display:flex;gap:6px;flex-wrap:wrap;width:100%;}
+.coding-chips span{border:1px solid var(--line,rgba(0,0,0,.12));border-radius:999px;padding:1px 8px;font-size:10.5px;}
+
+/* ---------- Football pop-up view ---------- */
+.fb-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(6,4,4,.82);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:12px;}
+.fb-modal{width:min(440px,100%);max-height:100%;overflow:auto;background:#170a08;border:1px solid #6b3412;border-radius:16px;font-family:var(--font-mono),monospace;color:#e9d9c6;user-select:none;-webkit-user-select:none;touch-action:none;}
+.fb-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #4a2410;}
+.fb-title{flex:1;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#a88a72;}
+.fb-icon{width:38px;height:34px;display:inline-flex;align-items:center;justify-content:center;background:#2a120a;color:#e9a56a;border:1px solid #6b3412;border-radius:8px;cursor:pointer;padding:0;}
+.fb-icon:hover{background:#3a1a0d;}
+.fb-stage{position:relative;aspect-ratio:16 / 9.6;background:#2e8b46;}
+.fb-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;}
+.fb-start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(12,6,10,.55);backdrop-filter:blur(3px);text-align:center;padding:10px;}
+.fb-sub{margin:0;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#c9722d;}
+.fb-sub span{color:#2fa58a;}
+.fb-big{margin:0 0 6px;font-size:clamp(17px,5vw,22px);letter-spacing:.08em;text-transform:uppercase;color:#fdf8f0;font-weight:700;}
+.fb-kickoff{font-family:inherit;font-size:14px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#1a0c06;background:#ff6a00;border:0;border-radius:10px;padding:11px 26px;cursor:pointer;}
+.fb-kickoff:hover{background:#ff8128;}
+.fb-controls{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;min-height:150px;}
+.fb-stick{position:relative;width:128px;height:128px;border-radius:50%;background:#220f09;border:2px solid #8a4513;display:flex;align-items:center;justify-content:center;touch-action:none;flex:none;}
+.fb-knob{width:54px;height:54px;border-radius:50%;background:#5a2f0c;border:3px solid #e9a56a;pointer-events:none;transition:transform .05s linear;}
+.fb-buttons{display:flex;align-items:flex-end;gap:12px;}
+.fb-btn{font-family:inherit;text-transform:uppercase;letter-spacing:.06em;color:#f4e6d4;background:#2a120a;border:2px solid #b8641d;border-radius:50%;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;}
+.fb-btn:active{background:#5a2a0c;}
+.fb-jump{width:68px;height:68px;font-size:12px;margin-bottom:6px;}
+.fb-kick{width:88px;height:88px;font-size:13px;}
+.fb-keys{margin:0;padding:0 14px 12px;text-align:center;font-size:10.5px;color:#8a7260;}
+@media (max-width:480px){.fb-keys{display:none;}.fb-modal{border-radius:14px;}}
