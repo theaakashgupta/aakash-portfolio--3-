@@ -107,6 +107,7 @@ export function createFootballGame(canvas, hooks = {}) {
   let destroyed = false;
   let inView = true;
 
+  let cpuLaneErr = 0;
   const keys = new Set();
   const pointer = { active: false, x: 0, y: 0 };
 
@@ -133,6 +134,7 @@ export function createFootballGame(canvas, hooks = {}) {
   function resetPositions(kickoffToYou) {
     ball.x = W / 2;
     ball.y = (FT + H) / 2;
+    ball.laneY = null;
     const a = (Math.random() - 0.5) * 0.9 + (kickoffToYou ? Math.PI : 0);
     // Straight line only: the ball travels along the x axis.
     ball.vx = (Math.cos(a) >= 0 ? 1 : -1) * 1.4;
@@ -177,23 +179,52 @@ export function createFootballGame(canvas, hooks = {}) {
     const ny = dy / d;
     ball.x = p.x + nx * minD;
     ball.y = p.y + ny * minD;
-    const pSpeed = Math.hypot(p.vx, p.vy);
-    const kick = 2.2 + pSpeed * 1.25;
-    // Straight shot: the ball always flies level toward the opponent's goal
-    // (you kick right, the CPU kicks left), so goals are easy for both sides.
+    // Straight shot: the ball leaves along the player's own lane, level toward
+    // the opponent's goal (you kick right, the CPU kicks left). It never
+    // angles to the sides, so a shot scores unless the other player is in
+    // the same lane to stop it.
     const dir = p === you ? 1 : -1;
-    ball.vx = dir * Math.min(9.5, kick + 1.5);
+    let lane = clamp(p.y, FT + 8, H - 6);
+    const other = p === you ? cpu : you;
+    if (Math.abs(other.y - lane) < 20) {
+      // Shots are aimed away from the other player's lane, so nobody can
+      // block every shot just by standing in the middle.
+      lane = other.y > (FT + H) / 2 ? other.y - 30 : other.y + 30;
+      lane = clamp(lane, FT + 8, H - 6);
+    }
+    ball.y = clamp(p.y, FT + 8, H - 6);
+    ball.laneY = lane;
+    ball.vx = dir * (p === you ? 7 : 4.4);
     ball.vy = 0;
+    cpuLaneErr = (Math.random() - 0.5) * 22;
     p.cool = 14; // frames before this player can touch the ball again
   }
 
+  // Computer player. If the ball is coming at it, it slides sideways toward the
+  // ball's lane, but slowly and with a small aiming error, so a shot from a
+  // different lane gets through. If the ball is loose near it, it goes and
+  // kicks it. Otherwise it drifts back to the middle of its half.
   function aiFor(p, defendsLeft, dt) {
-    // Always press. Stand on the goal side of the ball so contact knocks it
-    // toward the other end; the speed gap vs the player keeps it beatable.
-    // In a real match the CPU reads the ball's lane slowly, so a player who
-    // changes lane before shooting can beat it. The attract demo stays quick.
-    const lane = state === 'playing' ? 0.25 : 1;
-    steer(p, ball.x + (defendsLeft ? -4 : 4), p.y + (ball.y - p.y) * lane, dt);
+    const toward = defendsLeft ? ball.vx < -2 : ball.vx > 2;
+    const home = (FT + H) / 2;
+    const homeX = defendsLeft ? W * 0.22 : W * 0.78;
+    const quick = state !== 'playing';
+    if (toward) {
+      const ty = ball.y + (quick ? 0 : cpuLaneErr);
+      const vy = clamp(ty - p.y, -1, 1) * (quick ? 1.8 : 0.4);
+      p.vx = 0;
+      p.vy = vy;
+      p.y = clamp(p.y + vy * dt, FT + 8, H - 6);
+      p.x += (homeX - p.x) * 0.1 * dt;
+    } else if (Math.abs(ball.vx) <= 2 || (defendsLeft ? ball.x < W * 0.4 : ball.x > W * 0.6)) {
+      steer(p, ball.x + (defendsLeft ? -4 : 4), ball.y, dt);
+      return;
+    } else {
+      steer(p, homeX, home, dt);
+      return;
+    }
+    p.moving = Math.abs(p.vy) > 0.3;
+    p.anim += dt * (p.moving ? 1 : 0.25);
   }
 
   function step(dt) {
@@ -238,9 +269,15 @@ export function createFootballGame(canvas, hooks = {}) {
 
       // Move ball.
       ball.x += ball.vx * dt;
-      ball.y += ball.vy * dt;
-      ball.vx *= Math.pow(0.992, dt);
-      ball.vy *= Math.pow(0.992, dt);
+      // Slide quickly into the chosen lane right after a kick; the ball
+      // never moves sideways after that.
+      if (ball.laneY != null) {
+        const dy = ball.laneY - ball.y;
+        if (Math.abs(dy) <= 3.5 * dt) {
+          ball.y = ball.laneY;
+          ball.laneY = null;
+        } else ball.y += Math.sign(dy) * 3.5 * dt;
+      }
 
       // Top / bottom walls.
       if (ball.y < FT + ball.r) {
@@ -269,7 +306,7 @@ export function createFootballGame(canvas, hooks = {}) {
       }
 
       // Keep the attract demo lively if the ball stalls.
-      if (state === 'attract' && Math.hypot(ball.vx, ball.vy) < 0.25) {
+      if (state === 'attract' && Math.abs(ball.vx) < 0.25) {
         ball.vx = (Math.random() < 0.5 ? -1 : 1) * 1.5;
         ball.vy = 0;
       }
@@ -471,7 +508,8 @@ export function createFootballGame(canvas, hooks = {}) {
     const dt = clamp((t - lastT) / 16.667, 0.25, 3);
     lastT = t;
     tick += dt;
-    step(dt);
+    const n = Math.max(1, Math.ceil(dt));
+    for (let k = 0; k < n; k++) step(dt / n);
     if (state === 'playing') {
       timeLeft -= dt / 60;
       if (timeLeft <= 0) finish();
@@ -515,10 +553,17 @@ export function createFootballGame(canvas, hooks = {}) {
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
   }
   function onPointerMove(e) {
-    if (!pointer.active) return;
+    // A mouse steers just by moving over the pitch (no need to hold a button).
+    // Touch only reports moves while a finger is down.
+    if (!pointer.active) {
+      if (state !== 'playing' || e.pointerType === 'touch') return;
+      pointer.active = true;
+    }
     Object.assign(pointer, toWorld(e));
   }
-  function onPointerUp() {
+  function onPointerUp(e) {
+    // Releasing a mouse button keeps steering with the cursor; lifting a finger stops.
+    if (e && e.pointerType === 'mouse' && e.type === 'pointerup') return;
     pointer.active = false;
   }
 
@@ -539,6 +584,8 @@ export function createFootballGame(canvas, hooks = {}) {
     scoreCpu = 0;
     timeLeft = MATCH_SECONDS;
     result = null;
+    pointer.active = false;
+    keys.clear();
     resetPositions(true);
     state = 'countdown';
     countdownT = 3;
