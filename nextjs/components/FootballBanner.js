@@ -13,12 +13,20 @@ export default function FootballBanner() {
   const canvasRef = useRef(null);
   const gameRef = useRef(null);
   const [ui, setUi] = useState({ state: 'attract', result: null });
+  const [clock, setClock] = useState('');
 
   useEffect(() => {
     if (!canvasRef.current) return undefined;
     const game = createFootballGame(canvasRef.current, { onStateChange: setUi });
     gameRef.current = game;
     return () => game.destroy();
+  }, []);
+
+  useEffect(() => {
+    const tick = () => setClock(new Date().toLocaleTimeString('en-GB'));
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
   }, []);
 
   const playing = ui.state === 'playing' || ui.state === 'countdown';
@@ -32,7 +40,7 @@ export default function FootballBanner() {
       <canvas ref={canvasRef} className="football-canvas" />
       <span className="football-tag">
         <span className="football-tag-dot" aria-hidden="true" />
-        {playing ? 'You vs CPU' : 'Pixel football'}
+        {clock}
       </span>
       {!playing && (
         <div
