@@ -40,14 +40,9 @@ export default function CodingStatus() {
           Idle{today ? ` · ${today} active today` : ' · Learning'}
         </span>
       )}
-      {s && (s.github || s.leetcode) && (
+      {s && (s.github) && (
         <span className="coding-chips">
           {s.github && <span>GitHub {s.github.commitsToday} commits today</span>}
-          {s.leetcode && (
-            <span>
-              LeetCode {s.leetcode.solvedToday} today{s.leetcode.solved != null ? ` · ${s.leetcode.solved} solved` : ''}
-            </span>
-          )}
         </span>
       )}
     </p>
