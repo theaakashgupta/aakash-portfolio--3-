@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 
-const ROLES = ['a learner', 'an engineer'];
+const ROLES = ['a learner', 'an engineer', 'a developer'];
 
-// "23 • I am a learner / an engineer" - the role swaps with a soft blur fade.
+// "23 • I am a learner / an engineer / a developer" - the role swaps with a soft blur fade.
 export default function RoleRotator() {
   const [i, setI] = useState(0);
   const [shown, setShown] = useState(true);
