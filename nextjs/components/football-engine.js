@@ -134,8 +134,9 @@ export function createFootballGame(canvas, hooks = {}) {
     ball.x = W / 2;
     ball.y = (FT + H) / 2;
     const a = (Math.random() - 0.5) * 0.9 + (kickoffToYou ? Math.PI : 0);
-    ball.vx = Math.cos(a) * 1.4;
-    ball.vy = Math.sin(a) * 1.4;
+    // Straight line only: the ball travels along the x axis.
+    ball.vx = (Math.cos(a) >= 0 ? 1 : -1) * 1.4;
+    ball.vy = 0;
     you.x = W * 0.22;
     you.y = (FT + H) / 2;
     you.vx = you.vy = 0;
@@ -168,6 +169,9 @@ export function createFootballGame(canvas, hooks = {}) {
     const dy = ball.y - p.y;
     const d = Math.hypot(dx, dy) || 0.001;
     const minD = ball.r + p.r;
+    if (p.cool > 0) {
+      return;
+    }
     if (d >= minD) return;
     const nx = dx / d;
     const ny = dy / d;
@@ -175,20 +179,21 @@ export function createFootballGame(canvas, hooks = {}) {
     ball.y = p.y + ny * minD;
     const pSpeed = Math.hypot(p.vx, p.vy);
     const kick = 2.2 + pSpeed * 1.25;
-    ball.vx = nx * kick + p.vx * 0.55;
-    ball.vy = ny * kick + p.vy * 0.55;
-    const s = Math.hypot(ball.vx, ball.vy);
-    const max = 9.5;
-    if (s > max) {
-      ball.vx = (ball.vx / s) * max;
-      ball.vy = (ball.vy / s) * max;
-    }
+    // Straight shot: the ball always flies level toward the opponent's goal
+    // (you kick right, the CPU kicks left), so goals are easy for both sides.
+    const dir = p === you ? 1 : -1;
+    ball.vx = dir * Math.min(9.5, kick + 1.5);
+    ball.vy = 0;
+    p.cool = 14; // frames before this player can touch the ball again
   }
 
   function aiFor(p, defendsLeft, dt) {
     // Always press. Stand on the goal side of the ball so contact knocks it
     // toward the other end; the speed gap vs the player keeps it beatable.
-    steer(p, ball.x + (defendsLeft ? -4 : 4), ball.y, dt);
+    // In a real match the CPU reads the ball's lane slowly, so a player who
+    // changes lane before shooting can beat it. The attract demo stays quick.
+    const lane = state === 'playing' ? 0.25 : 1;
+    steer(p, ball.x + (defendsLeft ? -4 : 4), p.y + (ball.y - p.y) * lane, dt);
   }
 
   function step(dt) {
@@ -215,8 +220,21 @@ export function createFootballGame(canvas, hooks = {}) {
         aiFor(cpu, false, dt);
       }
 
+      you.cool = Math.max(0, (you.cool || 0) - dt);
+      cpu.cool = Math.max(0, (cpu.cool || 0) - dt);
       collideBall(you);
       collideBall(cpu);
+      // Keep the two players from stacking on the same spot.
+      const px = cpu.x - you.x;
+      const py = cpu.y - you.y;
+      const pd = Math.hypot(px, py) || 0.001;
+      if (pd < you.r + cpu.r) {
+        const push = (you.r + cpu.r - pd) / 2;
+        you.x -= (px / pd) * push;
+        you.y -= (py / pd) * push;
+        cpu.x += (px / pd) * push;
+        cpu.y += (py / pd) * push;
+      }
 
       // Move ball.
       ball.x += ball.vx * dt;
@@ -227,11 +245,11 @@ export function createFootballGame(canvas, hooks = {}) {
       // Top / bottom walls.
       if (ball.y < FT + ball.r) {
         ball.y = FT + ball.r;
-        ball.vy = Math.abs(ball.vy) * 0.72;
+        ball.vy = 0;
       }
       if (ball.y > H - ball.r) {
         ball.y = H - ball.r;
-        ball.vy = -Math.abs(ball.vy) * 0.72;
+        ball.vy = 0;
       }
 
       // Left / right: a ball inside the goal mouth crosses the line and
@@ -252,8 +270,8 @@ export function createFootballGame(canvas, hooks = {}) {
 
       // Keep the attract demo lively if the ball stalls.
       if (state === 'attract' && Math.hypot(ball.vx, ball.vy) < 0.25) {
-        ball.vx = (Math.random() - 0.5) * 2;
-        ball.vy = (Math.random() - 0.5) * 2;
+        ball.vx = (Math.random() < 0.5 ? -1 : 1) * 1.5;
+        ball.vy = 0;
       }
     }
 
