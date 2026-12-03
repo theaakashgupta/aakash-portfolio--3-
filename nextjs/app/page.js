@@ -5,6 +5,8 @@ import ContactForm from '@/components/ContactForm';
 import Lightbox from '@/components/Lightbox';
 import EmailCopyButton from '@/components/EmailCopyButton';
 import FootballBanner from '@/components/FootballBanner';
+import RoleRotator from '@/components/RoleRotator';
+import CodingStatus from '@/components/CodingStatus';
 import { PinIcon, GitHubIcon, XIcon, LinkedInIcon } from '@/components/Icons';
 
 const TOOLS = [
@@ -51,6 +53,8 @@ export default function Home() {
                 <p className="handle">
                   @theaakashgupta · <span className="domain">AI/ML Engineer</span>
                 </p>
+                <RoleRotator />
+                <CodingStatus />
               </div>
             </div>
 
