@@ -18,6 +18,34 @@ const GLYPHS = {
   '8': ['111', '101', '111', '101', '111'],
   '9': ['111', '101', '111', '001', '111'],
   ':': ['000', '010', '000', '010', '000'],
+  'A': ['010', '101', '111', '101', '101'],
+  'B': ['110', '101', '110', '101', '110'],
+  'C': ['011', '100', '100', '100', '011'],
+  'D': ['110', '101', '101', '101', '110'],
+  'E': ['111', '100', '110', '100', '111'],
+  'F': ['111', '100', '110', '100', '100'],
+  'G': ['011', '100', '101', '101', '011'],
+  'H': ['101', '101', '111', '101', '101'],
+  'I': ['111', '010', '010', '010', '111'],
+  'J': ['001', '001', '001', '101', '010'],
+  'K': ['101', '101', '110', '101', '101'],
+  'L': ['100', '100', '100', '100', '111'],
+  'M': ['101', '111', '111', '101', '101'],
+  'N': ['110', '101', '101', '101', '101'],
+  'O': ['010', '101', '101', '101', '010'],
+  'P': ['110', '101', '110', '100', '100'],
+  'Q': ['010', '101', '101', '110', '011'],
+  'R': ['110', '101', '110', '101', '101'],
+  'S': ['011', '100', '010', '001', '110'],
+  'T': ['111', '010', '010', '010', '010'],
+  'U': ['101', '101', '101', '101', '111'],
+  'V': ['101', '101', '101', '101', '010'],
+  'W': ['101', '101', '111', '111', '101'],
+  'X': ['101', '101', '010', '101', '101'],
+  'Y': ['101', '101', '010', '010', '010'],
+  'Z': ['111', '001', '010', '100', '111'],
+  '+': ['000', '010', '111', '010', '000'],
+  '-': ['000', '000', '111', '000', '000'],
 };
 
 function textWidth(str, scale) {
@@ -56,6 +84,9 @@ export function createFootballGame(canvas, hooks = {}) {
   let H = 160;
   let goalTop = 0;
   let goalBottom = 0;
+  let FT = 0; // top edge of the playable grass strip
+  let crowd = null;
+  let tick = 0;
 
   const MATCH_SECONDS = 60;
   const SCORE_LIMIT = 3;
@@ -93,21 +124,23 @@ export function createFootballGame(canvas, hooks = {}) {
       canvas.width = W;
       canvas.height = H;
     }
-    goalTop = H / 2 - H * 0.17;
-    goalBottom = H / 2 + H * 0.17;
+    FT = Math.round(H * 0.56);
+    goalTop = FT + 2;
+    goalBottom = H - 3;
+    crowd = null;
   }
 
   function resetPositions(kickoffToYou) {
     ball.x = W / 2;
-    ball.y = H / 2;
+    ball.y = (FT + H) / 2;
     const a = (Math.random() - 0.5) * 0.9 + (kickoffToYou ? Math.PI : 0);
     ball.vx = Math.cos(a) * 1.4;
     ball.vy = Math.sin(a) * 1.4;
     you.x = W * 0.22;
-    you.y = H / 2;
+    you.y = (FT + H) / 2;
     you.vx = you.vy = 0;
     cpu.x = W * 0.78;
-    cpu.y = H / 2;
+    cpu.y = (FT + H) / 2;
     cpu.vx = cpu.vy = 0;
   }
 
@@ -125,7 +158,7 @@ export function createFootballGame(canvas, hooks = {}) {
       p.vy *= 0.8;
     }
     p.x = clamp(p.x + p.vx * dt, p.r, W - p.r);
-    p.y = clamp(p.y + p.vy * dt, p.r, H - p.r);
+    p.y = clamp(p.y + p.vy * dt, FT + 8, H - 3);
     p.moving = Math.hypot(p.vx, p.vy) > 0.4;
     p.anim += dt * (p.moving ? 1 : 0.25);
   }
@@ -192,8 +225,8 @@ export function createFootballGame(canvas, hooks = {}) {
       ball.vy *= Math.pow(0.992, dt);
 
       // Top / bottom walls.
-      if (ball.y < ball.r) {
-        ball.y = ball.r;
+      if (ball.y < FT + ball.r) {
+        ball.y = FT + ball.r;
         ball.vy = Math.abs(ball.vy) * 0.72;
       }
       if (ball.y > H - ball.r) {
@@ -255,72 +288,160 @@ export function createFootballGame(canvas, hooks = {}) {
   }
 
   // Rendering --------------------------------------------------------------
-  function drawPitch() {
-    // Grass with mown stripes.
-    ctx.fillStyle = '#2e8b46';
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#2a8040';
-    const stripe = Math.max(12, Math.round(W / 14));
-    for (let x = 0; x < W; x += stripe * 2) ctx.fillRect(x, 0, stripe, H);
-
-    // Lines.
-    ctx.fillStyle = 'rgba(255,255,255,0.65)';
-    ctx.fillRect(Math.round(W / 2) - 1, 4, 2, H - 8);
-    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(W / 2, H / 2, H * 0.18, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Goals.
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.fillRect(0, goalTop, 3, goalBottom - goalTop);
-    ctx.fillRect(W - 3, goalTop, 3, goalBottom - goalTop);
+  // Crowd: a mosaic of dark purple blocks with bright "faces", built once per
+  // layout and shimmered a little each frame.
+  function buildCrowd() {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = FT;
+    const g = c.getContext('2d');
+    let seed = 7;
+    const rnd = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    const base = ['#3a1840', '#4a1d4a', '#2c1236', '#5a2150'];
+    const pops = ['#e0a030', '#2fa58a', '#d8d0c0', '#c4513a', '#e8c24a'];
+    for (let y = 0; y < FT; y += 4) {
+      for (let x = 0; x < W; x += 4) {
+        g.fillStyle = base[Math.floor(rnd() * base.length)];
+        g.fillRect(x, y, 4, 4);
+        if (y > 14 && rnd() < 0.2) {
+          g.fillStyle = pops[Math.floor(rnd() * pops.length)];
+          g.fillRect(x + 1, y + 1, 2, 2);
+        }
+      }
+    }
+    crowd = c;
   }
 
-  function drawPlayer(p, shirt, skin) {
+  const SLOGAN = 'LEARN + BUILD + SHIP + REPEAT + ';
+
+  function drawPitch() {
+    if (!crowd) buildCrowd();
+    ctx.drawImage(crowd, 0, 0);
+    // Shimmer: a few random crowd pixels flicker.
+    for (let i = 0; i < 10; i++) {
+      const x = Math.floor(Math.random() * (W / 4)) * 4 + 1;
+      const y = 16 + Math.floor(Math.random() * Math.max(1, (FT - 22) / 4)) * 4 + 1;
+      ctx.fillStyle = Math.random() < 0.5 ? '#e8c24a' : '#d8d0c0';
+      ctx.fillRect(x, y, 2, 2);
+    }
+    // Floodlights.
+    ctx.fillStyle = '#f5ecd0';
+    ctx.fillRect(Math.round(W * 0.2), 2, 14, 4);
+    ctx.fillRect(Math.round(W * 0.8) - 14, 2, 14, 4);
+
+    // Ad board with scrolling slogan.
+    const bh = 14;
+    const by = FT - bh;
+    ctx.fillStyle = '#1b1a1c';
+    ctx.fillRect(0, by, W, bh);
+    ctx.fillStyle = '#d4602a';
+    ctx.fillRect(0, by, W, 1);
+    const tw = textWidth(SLOGAN, 2) + 6;
+    const off = (tick * 0.5) % tw;
+    for (let x = -off; x < W; x += tw) {
+      drawPixelText(ctx, SLOGAN, x + tw / 2, by + 3, '#e8b238', 2);
+    }
+
+    // Grass with checker mowing.
+    const gh = H - FT;
+    ctx.fillStyle = '#2f7a3f';
+    ctx.fillRect(0, FT, W, gh);
+    ctx.fillStyle = '#286b36';
+    const sq = 12;
+    for (let x = 0, i = 0; x < W; x += sq, i++) {
+      for (let y = FT, j = 0; y < H; y += sq, j++) {
+        if ((i + j) % 2 === 0) ctx.fillRect(x, y, sq, Math.min(sq, H - y));
+      }
+    }
+
+    // Lines.
+    ctx.strokeStyle = 'rgba(235,235,215,0.8)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(Math.round(W / 2) + 0.5, FT);
+    ctx.lineTo(Math.round(W / 2) + 0.5, H);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(W / 2, FT + gh / 2, 22, gh * 0.4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeRect(0.5, FT + gh * 0.25, 22, gh * 0.55);
+    ctx.strokeRect(W - 22.5, FT + gh * 0.25, 22, gh * 0.55);
+
+    // Goals with nets.
+    for (const gx of [0, W - 10]) {
+      ctx.fillStyle = '#22252a';
+      ctx.fillRect(gx, FT - 8, 10, H - FT + 8);
+      ctx.fillStyle = 'rgba(235,235,225,0.35)';
+      for (let y = FT - 6; y < H; y += 3) ctx.fillRect(gx, y, 10, 1);
+      for (let x = gx; x < gx + 10; x += 3) ctx.fillRect(x, FT - 6, 1, H - FT + 6);
+      ctx.fillStyle = '#efe8d4';
+      ctx.fillRect(gx === 0 ? 9 : W - 11, FT - 8, 2, H - FT + 8);
+    }
+
+    // Scoreboard.
+    const label = `YOU ${scoreYou}:${scoreCpu} CPU`;
+    const lw = textWidth(label, 2) + 14;
+    const lx = Math.round(W / 2 - lw / 2);
+    ctx.fillStyle = '#d4602a';
+    ctx.fillRect(lx - 2, 2, lw + 4, 17);
+    ctx.fillStyle = '#14120f';
+    ctx.fillRect(lx, 4, lw, 13);
+    drawPixelText(ctx, label, W / 2, 7, '#5fe3a1', 2);
+  }
+
+  function drawPlayer(p, shirt, skin, hair) {
     const x = Math.round(p.x);
     const y = Math.round(p.y);
-    const stepFrame = Math.floor(p.anim * 6) % 2;
-    // Legs.
-    ctx.fillStyle = '#26221c';
-    ctx.fillRect(x - 3, y + 2, 2, 3 + stepFrame);
-    ctx.fillRect(x + 1, y + 2, 2, 4 - stepFrame);
-    // Shirt.
-    ctx.fillStyle = shirt;
-    ctx.fillRect(x - 4, y - 3, 8, 6);
-    // Head.
-    ctx.fillStyle = skin;
-    ctx.fillRect(x - 2, y - 7, 4, 4);
+    const f = Math.floor(p.anim * 6) % 2;
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(x - 4, y + 1, 9, 2);
+    ctx.fillStyle = skin; // legs
+    ctx.fillRect(x - 3, y - 4, 2, 4 + f);
+    ctx.fillRect(x + 1, y - 4, 2, 5 - f);
+    ctx.fillStyle = '#f2f0e6'; // shorts
+    ctx.fillRect(x - 3, y - 7, 6, 3);
+    ctx.fillStyle = shirt; // shirt
+    ctx.fillRect(x - 3, y - 13, 6, 6);
+    ctx.fillRect(x - 5, y - 12, 2, 4);
+    ctx.fillRect(x + 3, y - 12, 2, 4);
+    ctx.fillStyle = skin; // head
+    ctx.fillRect(x - 2, y - 18, 4, 5);
+    ctx.fillStyle = hair;
+    ctx.fillRect(x - 2, y - 19, 4, 2);
   }
 
   function draw() {
     drawPitch();
-    drawPlayer(you, '#c65d3f', '#e8b48a');
-    drawPlayer(cpu, '#3d4f7c', '#d9a06b');
-    // Ball.
+    const order = you.y < cpu.y ? [[you, '#e8742a', '#c98a5e', '#1c1612'], [cpu, '#1f9d6b', '#e0b08a', '#3a2a1c']] : [[cpu, '#1f9d6b', '#e0b08a', '#3a2a1c'], [you, '#e8742a', '#c98a5e', '#1c1612']];
+    // Ball drawn between players by depth.
+    const bx = Math.round(ball.x);
+    const by = Math.round(ball.y);
+    for (const [p, a, b, c] of order) {
+      if (p.y > ball.y || p === order[0][0]) drawPlayer(p, a, b, c);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.fillRect(bx - 2, by, 5, 2);
     ctx.fillStyle = '#f5f2e8';
-    ctx.fillRect(Math.round(ball.x) - 2, Math.round(ball.y) - 2, 4, 4);
+    ctx.fillRect(bx - 3, by - 6, 6, 6);
     ctx.fillStyle = '#26221c';
-    ctx.fillRect(Math.round(ball.x) - 1, Math.round(ball.y) - 1, 2, 2);
+    ctx.fillRect(bx - 1, by - 4, 2, 2);
+    for (const [p, a, b, c] of order) {
+      if (!(p.y > ball.y || p === order[0][0])) drawPlayer(p, a, b, c);
+    }
 
-    // HUD.
-    if (state === 'playing' || state === 'countdown' || state === 'over') {
-      const score = `${scoreYou}:${scoreCpu}`;
-      const sw = textWidth(score, 2) + 10;
-      ctx.fillStyle = 'rgba(20,18,14,0.72)';
-      ctx.fillRect(Math.round(W / 2 - sw / 2), 5, sw, 13);
-      drawPixelText(ctx, score, W / 2, 8, '#f5f2e8', 2);
-
+    if (state === 'playing') {
       const t = String(Math.max(0, Math.ceil(timeLeft)));
-      const tw = textWidth(t, 2) + 10;
-      ctx.fillStyle = 'rgba(20,18,14,0.72)';
-      ctx.fillRect(W - tw - 6, 5, tw, 13);
-      drawPixelText(ctx, t, W - tw / 2 - 6, 8, '#f5f2e8', 2);
+      drawPixelText(ctx, t, W / 2, 22, '#f5f2e8', 2);
     }
     if (state === 'countdown') {
       const n = Math.max(1, Math.ceil(countdownT));
-      drawPixelText(ctx, String(n), W / 2, H / 2 - 16, '#f5f2e8', 7);
+      drawPixelText(ctx, String(n), W / 2, FT - 32, '#f5f2e8', 6);
+    }
+    if (state === 'attract' && (Math.floor(tick / 30) % 2 === 0)) {
+      drawPixelText(ctx, 'GO!', W / 2, 24, '#e8c24a', 3);
     }
   }
 
@@ -331,6 +452,7 @@ export function createFootballGame(canvas, hooks = {}) {
     if (!running) return;
     const dt = clamp((t - lastT) / 16.667, 0.25, 3);
     lastT = t;
+    tick += dt;
     step(dt);
     if (state === 'playing') {
       timeLeft -= dt / 60;
