@@ -31,7 +31,7 @@ export default function RoleRotator() {
 
   return (
     <p className="role-line">
-      <span>23 • I am</span>
+      <span>I am</span>
       <span className="role-slot">
         <span className="role-sizer" aria-hidden="true">{widest}</span>
         <span className={`role-word${shown ? ' role-in' : ''}`}>{ROLES[i]}</span>
