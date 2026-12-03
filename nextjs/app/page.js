@@ -4,6 +4,7 @@ import GitHubPanel from '@/components/GitHubPanel';
 import ContactForm from '@/components/ContactForm';
 import Lightbox from '@/components/Lightbox';
 import EmailCopyButton from '@/components/EmailCopyButton';
+import FootballBanner from '@/components/FootballBanner';
 import { PinIcon, GitHubIcon, XIcon, LinkedInIcon } from '@/components/Icons';
 
 const TOOLS = [
@@ -41,7 +42,7 @@ export default function Home() {
       {/* HERO */}
       <section id="hero" className="hero-section">
         <div className="profile-container hero-layout">
-          <img className="hero-banner" src="/assets/sakura-bridge.gif" alt="Sakura bridge" />
+          <FootballBanner />
           <div className="profile-row">
             <div className="hero-head">
               <Lightbox />
@@ -270,4 +271,4 @@ export default function Home() {
       </section>
     </main>
   );
-}
+                    }
