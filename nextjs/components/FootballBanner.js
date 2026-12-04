@@ -147,7 +147,7 @@ export default function FootballBanner() {
 
   useEffect(() => {
     if (!canvasRef.current) return undefined;
-    const game = createFootballGame(canvasRef.current, {});
+    const game = createFootballGame(canvasRef.current, { startReady: true });
     gameRef.current = game;
     return () => game.destroy();
   }, []);
