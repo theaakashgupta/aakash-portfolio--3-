@@ -542,9 +542,8 @@ export function createFootballGame(canvas, hooks = {}) {
 
   // Main loop --------------------------------------------------------------
   function frame(t) {
-    if (destroyed) return;
+    if (destroyed || !running) return;
     rafId = requestAnimationFrame(frame);
-    if (!running) return;
     if (state === 'ready') {
       draw();
       return;
@@ -573,13 +572,18 @@ export function createFootballGame(canvas, hooks = {}) {
   }
 
   function startLoop() {
-    if (paused || running) return;
+    // Idle ('ready') screens are drawn once and never animate: the loop only
+    // runs while a match is actually being played.
+    if (paused || running || state === 'ready') return;
     running = true;
     lastT = performance.now();
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(frame);
   }
 
   function stopLoop() {
     running = false;
+    cancelAnimationFrame(rafId);
   }
 
   // Events -----------------------------------------------------------------
@@ -600,12 +604,18 @@ export function createFootballGame(canvas, hooks = {}) {
   function onKeyUp(e) {
     keys.delete(e.key.toLowerCase());
   }
+  function onResize() {
+    layout();
+    // Nothing is animating in the idle state, so repaint the cleared canvas.
+    if (!running) draw();
+  }
   function onVisibility() {
     if (document.hidden) stopLoop();
     else if (inView && !reducedMotionGate()) startLoop();
   }
 
   let observer = null;
+  let sizeObserver = null;
   function reducedMotionGate() {
     // Reduced motion: no ambient animation, but a user-started game still runs.
     return reducedMotion && state === 'attract';
@@ -635,21 +645,24 @@ export function createFootballGame(canvas, hooks = {}) {
   if (typeof window !== 'undefined') {
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
-    window.addEventListener('resize', layout);
+    window.addEventListener('resize', onResize);
     document.addEventListener('visibilitychange', onVisibility);
     if ('IntersectionObserver' in window) {
       observer = new IntersectionObserver((entries) => {
         inView = entries[0].isIntersecting;
         if (inView) {
-          layout();
+          onResize();
           if (!reducedMotionGate()) startLoop();
         } else stopLoop();
       });
       if (canvas.parentElement) observer.observe(canvas.parentElement);
     }
+    if ('ResizeObserver' in window) {
+      sizeObserver = new ResizeObserver(() => onResize());
+      sizeObserver.observe(canvas);
+    }
   }
 
-  rafId = requestAnimationFrame(frame);
   if (!reducedMotionGate()) startLoop();
   emit();
 
@@ -675,14 +688,22 @@ export function createFootballGame(canvas, hooks = {}) {
     getState: () => ({ state, result, scoreYou, scoreCpu }),
     destroy() {
       destroyed = true;
+      running = false;
       cancelAnimationFrame(rafId);
+      keys.clear();
+      if (audio) {
+        try { audio.close(); } catch (e) { /* ignore */ }
+        audio = null;
+      }
+      soundOn = false;
       if (typeof window !== 'undefined') {
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('keyup', onKeyUp);
-        window.removeEventListener('resize', layout);
+        window.removeEventListener('resize', onResize);
         document.removeEventListener('visibilitychange', onVisibility);
       }
       if (observer) observer.disconnect();
+      if (sizeObserver) sizeObserver.disconnect();
     },
   };
 }
