@@ -7,6 +7,7 @@ import EmailCopyButton from '@/components/EmailCopyButton';
 import FootballBanner from '@/components/FootballBanner';
 import RoleRotator from '@/components/RoleRotator';
 import CodingStatus from '@/components/CodingStatus';
+import RebuildButton from '@/components/RebuildButton';
 import { PinIcon, GitHubIcon, XIcon, LinkedInIcon } from '@/components/Icons';
 
 const TOOLS = [
@@ -39,6 +40,7 @@ const SIGNALS = [
 export default function Home() {
   return (
     <main id="home" className="profile-page">
+      <RebuildButton />
       {/* Banner */}
 
       {/* HERO */}
@@ -49,7 +51,16 @@ export default function Home() {
             <div className="hero-head">
               <Lightbox />
               <div className="hero-id">
-                <h1 className="name">Aakash Gupta</h1>
+                <h1 className="name">
+                  Aakash Gupta
+                  <svg className="verified" viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="Verified">
+                    <path
+                      fill="#2f81f7"
+                      d="M12 1.8l2.4 1.7 2.9-.2 1.2 2.7 2.6 1.3-.2 2.9L22.6 12l-1.7 2.4.2 2.9-2.7 1.2-1.3 2.6-2.9-.2L12 22.6l-2.4-1.7-2.9.2-1.2-2.7-2.6-1.3.2-2.9L1.4 12l1.7-2.4-.2-2.9 2.7-1.2 1.3-2.6 2.9.2z"
+                    />
+                    <path fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="M7.6 12.3l3 3 5.8-6.2" />
+                  </svg>
+                </h1>
                 <p className="handle">
                   @theaakashgupta · <span className="domain">AI/ML Engineer</span>
                 </p>
@@ -275,4 +286,4 @@ export default function Home() {
       </section>
     </main>
   );
-                    }
+}
