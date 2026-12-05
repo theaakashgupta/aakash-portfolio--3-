@@ -23,6 +23,7 @@ export default function Lightbox() {
         onClick={() => setOpen(true)}
       >
         <Image className="avatar" src="/assets/photo-passport.jpg" alt="Aakash Gupta" width={78} height={78} priority />
+        <span className="avatar-scan" aria-hidden="true" />
       </button>
 
       <div
