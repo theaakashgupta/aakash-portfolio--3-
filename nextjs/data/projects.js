@@ -553,95 +553,85 @@ export const projects = [
     "grad": "grad-7",
     "label": "Full Stack",
     "title": "VyaparSathi — Business OS",
-    "summary": "A MERN platform that brings billing, inventory, Khata credit and business analytics into one place for India's small businesses — with an AI Artisan Copilot on top.",
-    "desc": "A MERN business platform for Indian small businesses: billing, inventory, Khata credit and analytics, with an AI Artisan Copilot for cataloguing, pricing and buyer matching.",
+    "summary": "A shop app for Indian retailers: billing typed or spoken in Hindi and Hinglish, inventory with low-stock alerts, customer credit, sales and analytics, plus an assistant that answers questions from the shop's own numbers.",
+    "desc": "A React and FastAPI app for small shops — billing with voice input, inventory, customer credit, sales, analytics and an assistant that answers from the shop's own data, on PostgreSQL.",
     "status": "built",
     "tags": [
-      "MERN",
       "React",
-      "Node.js",
-      "MongoDB",
-      "Tailwind",
-      "Recharts"
+      "FastAPI",
+      "PostgreSQL",
+      "Vite"
     ],
     "demo": "https://smart-business-system-nu.vercel.app/",
-    "github": "https://github.com/theaakashgupta/vyaparsathi",
-    "also": "Smart India Hackathon submission",
+    "github": null,
+    "also": "VyaparSaathi",
     "sections": [
       {
         "h": "Overview",
         "p": [
-          "VyaparSathi (व्यापार साथी) is an integrated digital platform for India's small and micro businesses — retailers, wholesalers, service providers and home-based businesses.",
-          "The goal was to replace a stack of disconnected tools — a billing pad, a stock notebook, a khata ledger — with one system where a sale updates stock and credit at the same time, and the owner can see revenue, expenses and outstanding credit in a single dashboard.",
-          "It was built for the Smart India Hackathon on the MERN stack, with an AI Artisan Copilot added later as a feature layer."
+          "VyaparSathi is built for the counter of a small Indian shop, where billing, stock and customer credit are still done by hand or spread across three different apps.",
+          "It puts them in one place: a bill takes stock down, an unpaid bill becomes that customer's credit, and the dashboard reads the day's sales, low stock and recent invoices from the same data.",
+          "React with Vite on the front end, FastAPI on the back end, PostgreSQL for the data, deployed on Vercel and Render."
         ]
       },
       {
         "h": "The problem",
         "bullets": [
-          "**Manual, error-prone billing** — handwritten bills mean wrong totals and no audit trail.",
-          "**No inventory visibility** — stockouts and overstocking are only discovered when a customer is standing at the counter.",
-          "**Credit tracked on paper** — khata balances live in a notebook, so nobody can tell who owes what at a glance.",
-          "**No single view of the business** — sales, expenses and profit are calculated separately, if at all."
+          "**Billing by hand** — a written bill means a wrong total and no record to check it against.",
+          "**Stock found out too late** — a product runs out while a customer is standing at the counter.",
+          "**Credit in a notebook** — nobody can say at a glance who owes what.",
+          "**No single view** — sales, stock and outstanding credit live in different places, so the day's picture has to be worked out by hand."
         ]
       },
       {
-        "h": "Core modules",
+        "h": "What's in the app",
         "bullets": [
-          "**Digital billing / POS** — fast tap-to-bill invoicing with automatic tax, discount and total calculation, and auto-generated invoice numbers.",
-          "**Inventory management** — real-time stock tracking with low-stock alerts; recording a sale reduces stock automatically.",
-          "**Customer and supplier records** — contact details and full transaction history for every counterparty.",
-          "**Khata credit management** — the traditional credit notebook, digitised: balances, payments and a ledger per customer.",
-          "**Expense tracking** — business expenses logged by category, from rent to salaries to utilities.",
-          "**Analytics dashboard** — daily and monthly revenue, estimated profit, outstanding credit, top-selling products and sales-trend charts.",
-          "**Secure authentication** — JWT-based login with each business's data fully isolated from every other."
+          "**Billing** — search by product name, SKU or variant, set a discount, apply tax, take Cash, UPI, Card or Pay Later, hold a bill, then generate the invoice.",
+          "**Speak to Bill** — build the same bill from a spoken line in Hindi, Hinglish or English; the sentence is parsed into items and quantities before the bill is made.",
+          "**Inventory** — products and variants, stock adjustments and low-stock alerts; a sale reduces stock.",
+          "**Customers and credit** — a record per customer with the credit balance and the payments against it.",
+          "**Sales** — the invoice list, recording a payment against a bill, and sharing an invoice over WhatsApp.",
+          "**Dashboard and analytics** — today's sales, orders, product count, low-stock count and estimated profit, a 7-day sales chart, top products, category performance and inventory value.",
+          "**Assistant** — plain-language questions about the shop, like which products are not selling well, answered from that shop's own sales and stock.",
+          "**Demo and sign-in** — a demo store to try the app without signing up; email or Google sign-in for a real business."
         ]
       },
       {
-        "h": "AI Artisan Copilot",
+        "h": "How the assistant answers",
         "p": [
-          "The copilot was added as an additive layer — every existing module still works exactly as before. It targets artisans, who historically lose the most from weak cataloguing and poor pricing."
+          "The assistant does not guess. A question is answered from the same tables the dashboard reads — sales, stock and customers — through the app's own analytics routes."
         ],
         "bullets": [
-          "**Snap-to-Catalog AI** — upload a product photo and describe it; the copilot generates a name, category, material, craft, description, tags and cultural story.",
-          "**Multilingual voice input** — browser speech recognition in English and several Indian-language modes, so cataloguing is not a typing exercise.",
-          "**Smart pricing** — a transparent price estimate computed from material cost, labour cost, production time and demand level.",
-          "**Market linkage** — recommended buyer segments, target cities and seasonal actions based on the catalog and profile.",
-          "**Buyer match** — scores a buyer requirement against craft, price, capacity, location and delivery constraints.",
-          "**AI catalog library** — every generated record is saved per authenticated business."
-        ],
-        "p_after": [
-          "The copilot runs in **demo-intelligence mode** with no API key, so the project still works out of the box. Setting an OpenRouter key and model in the backend environment switches on real multimodal analysis of the uploaded photo; if the provider is unreachable it falls back to the deterministic path instead of failing."
+          "**Built from the shop's records** — top sellers, low stock, category revenue, month-on-month change and declining products are all computed from that shop's data.",
+          "**Advice, not marketplace data** — restock suggestions and insights come from what the shop has actually sold; the app does not present them as market prices, buyer demand or verified leads."
         ]
       },
       {
-        "h": "How it labels its output",
+        "h": "Limits worth knowing",
         "note": [
-          "Market linkage results are deliberately presented as **recommendations, not verified buyer leads or live demand statistics**, and pricing results as estimates unless real market data is supplied. The project would rather under-promise than imply marketplace intelligence it has not actually integrated."
+          "The front end is on Vercel's free plan and the API on Render's free tier, which sleeps when idle, so the first request after a quiet spell can take up to a minute to wake.",
+          "Voice billing depends on the speech-to-text service behind the app. When that service is unavailable, typed product search still builds the same bill."
         ]
       },
       {
         "h": "Tech stack",
         "bullets": [
-          "**React 18 + Vite** — frontend, with React Router for navigation.",
-          "**Tailwind CSS** — styling, responsive down to mobile for shop owners on the move.",
-          "**Recharts** — the sales-trend and analytics charts.",
-          "**Node.js + Express** — RESTful API on an MVC structure with role-based access ready.",
-          "**MongoDB + Mongoose** — users, products, customers, sales, payments and expenses.",
-          "**JWT + bcrypt** — authentication and password hashing."
+          "**React 18 + Vite** — the single-page front end, built and hosted on Vercel.",
+          "**FastAPI** — the REST API: auth, businesses, products, sales, customers, analytics, assistant and voice routes.",
+          "**PostgreSQL on Supabase** — businesses, products and variants, customers, sales and payments.",
+          "**Email and Google sign-in** — with each business's data kept separate from every other business."
         ],
         "p_after": [
-          "Recording a sale cascades: stock comes down, an unpaid balance raises the customer's khata, an invoice number is generated, and the dashboard figures update — with no duplicate entry anywhere."
+          "Recording a sale cascades: stock comes down, an unpaid amount shows up against the customer's credit, an invoice number is generated, and the dashboard figures update from the same rows."
         ]
       }
     ],
     "cardPendingLabel": null,
-    "cardDesc": "A MERN platform for Indian small businesses — billing, inventory, Khata credit and analytics, plus an AI Artisan Copilot for snap-to-catalog, smart pricing and buyer matching.",
+    "cardDesc": "Billing, inventory, customer credit, sales and analytics for small shops, plus an assistant that answers from the shop's own data.",
     "cardTags": [
-      "MERN",
       "React",
-      "Node.js",
-      "MongoDB"
+      "FastAPI",
+      "PostgreSQL"
     ],
     "mono": "VS",
     "cardBadge": "built",
