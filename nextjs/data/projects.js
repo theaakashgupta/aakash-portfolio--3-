@@ -6,6 +6,132 @@
 // Strings hold plain text only: no raw HTML tags and no HTML entities.
 
 export const projects = [
+ {
+ "slug": "work-tripmate",
+ "grad": "grad-8",
+ "label": "AI Agents",
+ "title": "TripMate AI: Multi-Agent Travel Planner",
+ "summary": "A travel planner that takes one sentence about a trip and works through it as a team of agents: flights, hotels, weather and a day-by-day itinerary, with a stop for human approval before anything is booked.",
+ "desc": "A LangGraph multi-agent travel planner on FastAPI with three MCP tool servers, PostgreSQL for trip and booking records, and a human approval step before any booking.",
+ "status": "built",
+ "tags": [
+ "LangGraph",
+ "MCP",
+ "FastAPI",
+ "PostgreSQL"
+ ],
+ "demo": "https://tripmate-ai-with-mcp-1.onrender.com/",
+ "github": "https://github.com/theaakashgupta/tripmate-ai-with-mcp",
+ "also": "tripmate-ai-with-mcp",
+ "sections": [
+ {
+ "h": "Overview",
+ "p": [
+ "A trip starts as one sentence: where from, where to, how many days, what budget. Everything after that is research, and research is the part nobody wants to do by hand.",
+ "TripMate runs it as a graph. A planning agent turns the sentence into structured trip details, then flight, hotel and weather agents each call their own tool server and pass what they found along. An itinerary agent writes the day-by-day plan from those results, and an options agent puts forward one bookable option of each kind.",
+ "The chain runs inside LangGraph. FastAPI serves the app, PostgreSQL holds the trip threads and booking records, and the tools are reached over MCP."
+ ]
+ },
+ {
+ "h": "The problem",
+ "bullets": [
+ "**The research is spread out.** Flights, hotels and weather each live on a different site, in a different format.",
+ "**Search results are not a plan.** A page of fares and properties still has to be fitted to the days and the budget.",
+ "**Booking cannot be undone by asking again.** An agent that can spend money needs a person at the moment it commits.",
+ "**A long chain can fail quietly.** Five agents in a row that only answer at the end give no sign of where it stopped."
+ ]
+ },
+ {
+ "h": "How it works",
+ "flow": [
+ [
+ "Planning agent",
+ "Reads the request into origin, destination, dates, travellers, budget and currency, the shape every later step works from."
+ ],
+ [
+ "Flight agent",
+ "Calls AviationStack through a local MCP server for routes and fares."
+ ],
+ [
+ "Hotel agent",
+ "Searches with Tavily over its remote MCP endpoint and keeps the properties that fit the budget."
+ ],
+ [
+ "Weather agent",
+ "Calls a small custom MCP server for current conditions and forecast, and falls back to Open-Meteo when no weather key is set."
+ ],
+ [
+ "Itinerary agent",
+ "Writes the day-by-day plan around the flights, the hotel and the weather."
+ ],
+ [
+ "Options agent",
+ "Prices the bookable options and puts one of each kind forward."
+ ],
+ [
+ "Approval gate",
+ "Pauses the graph with a LangGraph interrupt and waits for a person to approve, modify or drop the selection."
+ ],
+ [
+ "Booking",
+ "Revalidates the price, books, verifies and writes the receipt, or stops on the payment page when live booking is switched on."
+ ]
+ ]
+ },
+ {
+ "h": "What it does",
+ "bullets": [
+ "**One sentence in, a full plan out.** In a test run, a Jaipur request produced fares, three hotels, December weather, a three-day itinerary and a budget breakdown.",
+ "**Real tool calls, not recalled prices.** Flight, hotel and weather lookups go through three MCP servers.",
+ "**Approval before money.** The graph halts at an interrupt and books only after a person approves; a price that moved on revalidation is sent back for a fresh approval.",
+ "**The app never charges anything.** Card details are never typed or stored. In live mode it stops on the provider's payment page and marks the booking AWAITING_PAYMENT.",
+ "**Cancelling is gated the same way.** A second interrupt covers cancelling a booking that already exists."
+ ]
+ },
+ {
+ "h": "The approval step",
+ "p": [
+ "The one step that can cost money is the step the graph refuses to automate. Before any booking, prepare_approval gathers everything needed to judge the choice: every option that was compared, the itinerary, the weather and the total. The run stops there on a LangGraph interrupt and waits.",
+ "What comes back decides the rest. Approving revalidates the price and books. Asking for something different swaps the selection and loops back to the gate. A price that changed materially forces a new approval. Cancellation runs through its own gate."
+ ]
+ },
+ {
+ "h": "Limits worth knowing",
+ "note": [
+ "The app is on Render's free tier, so the first visit after a quiet spell sits on the wake-up screen for about 30 to 40 seconds. The plan itself took about two minutes in my test.",
+ "Booking runs in a simulated mode by default, so the prices in the booking panel are invented by the simulated provider. Its total on my test was 493.12 INR, which is not a real fare and does not match the itinerary's own 27,000 INR estimate. Live prices need BOOKING_PROVIDER_MODE=playwright, which drives Google Flights and Booking.com in a real browser.",
+ "The itinerary, budget and hotel text is written by the model, so treat it as a draft. One run listed the same hotel twice.",
+ "AviationStack's quota is monthly, so fare lookups start failing with usage_limit_reached once it is spent."
+ ]
+ },
+ {
+ "h": "Tech stack",
+ "bullets": [
+ "**LangGraph.** The workflow: a StateGraph of planning, flight, hotel, weather, itinerary and options agents, followed by the approval, booking, cancellation and receipt steps.",
+ "**MCP.** Three tool servers: Tavily's remote endpoint, a local AviationStack server, and a custom weather server.",
+ "**FastAPI.** The API and the page that shows the plan.",
+ "**PostgreSQL.** Trip threads, booking records and their status.",
+ "**Groq.** The model behind the agents.",
+ "**Playwright.** Optional live booking. Reads real fares and rates and walks the checkout as far as the payment page."
+ ],
+ "p_after": [
+ "Every step is shown in the app as it runs: the request understood, flights searched, hotels searched, weather checked, itinerary written, options compared."
+ ]
+ }
+ ],
+ "cardPendingLabel": null,
+ "cardDesc": "A multi-agent travel planner: LangGraph agents and three MCP tool servers turn one sentence into flights, hotels, weather and a day-by-day itinerary, with a human approval step before any booking.",
+ "cardTags": [
+ "LangGraph",
+ "MCP",
+ "FastAPI"
+ ],
+ "mono": "TM",
+ "cardBadge": "built",
+ "chip": "▶ Live demo",
+ "timeLabel": "Open app",
+ "playAria": "Watch demo of TripMate AI"
+ },
   {
     "slug": "work-multi-agent-research",
     "grad": "grad-1",
