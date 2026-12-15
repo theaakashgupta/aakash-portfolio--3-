@@ -38,7 +38,7 @@ export const projects = [
  "**The research is spread out.** Flights, hotels and weather each live on a different site, in a different format.",
  "**Search results are not a plan.** A page of fares and properties still has to be fitted to the days and the budget.",
  "**Booking cannot be undone by asking again.** An agent that can spend money needs a person at the moment it commits.",
- "**A long chain can fail quietly.** Five agents in a row that only answer at the end give no sign of where it stopped."
+ "**A long chain can fail quietly.** A chain of agents that only answers at the end gives no sign of where it stopped."
  ]
  },
  {
