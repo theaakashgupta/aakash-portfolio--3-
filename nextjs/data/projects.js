@@ -7,6 +7,109 @@
 
 export const projects = [
  {
+ "slug": "work-memorymind",
+ "grad": "grad-9",
+ "label": "Agents + RAG",
+ "title": "MemoryMind: Agentic Chatbot with LangGraph",
+ "summary": "A chat assistant built as a LangGraph agent: it keeps a separate memory for every conversation, answers from uploaded PDFs, and calls tools for search, maths, weather and stocks, stopping for a human before it buys anything.",
+ "desc": "A LangGraph agent in Streamlit with SQLite-checkpointed conversations, FAISS retrieval over uploaded PDFs, tools for search, calculator, weather and stocks, and a human approval interrupt before a simulated stock purchase.",
+ "status": "built",
+ "tags": [
+ "LangGraph",
+ "FAISS",
+ "Streamlit"
+ ],
+ "demo": null,
+ "github": "https://github.com/theaakashgupta/agentic-chatbot-using-langGraph",
+ "also": "MemoryMind chatbot",
+ "sections": [
+ {
+ "h": "Overview",
+ "p": [
+ "A chat assistant usually forgets everything when the tab closes. MemoryMind keeps a separate thread for each conversation, remembers it across restarts, and can reach outside the model for the things a model should not answer from memory.",
+ "It is a LangGraph agent with a set of tools: retrieval over PDFs the user uploads, a web search, a calculator, live weather and stock quotes. One of those tools can spend money in simulation, so that tool stops and asks for approval before it does anything.",
+ "The interface is Streamlit, the conversations are checkpointed in SQLite, and the document index is a FAISS vector store."
+ ]
+ },
+ {
+ "h": "The problem",
+ "bullets": [
+ "**Chats forget.** A new session starts from zero and there is no way back to an earlier thread.",
+ "**A model alone cannot answer everything.** Arithmetic, live prices and the weather need a tool, not a guess.",
+ "**Documents need retrieval.** A PDF someone uploads was never in the model's training data.",
+ "**An action with consequences needs a pause.** Anything that looks like a purchase should stop for a person."
+ ]
+ },
+ {
+ "h": "How it works",
+ "flow": [
+ [
+ "Chat node",
+ "Takes the message, the thread's checkpointed history and the tool definitions, then lets the model decide whether to answer or call a tool."
+ ],
+ [
+ "Tools",
+ "Retrieval over the uploaded PDF, web search, calculator, stock quote and weather, each registered as a LangGraph tool with a description the model reads."
+ ],
+ [
+ "Memory",
+ "A SQLite checkpointer saves state per thread, so a conversation can be reopened from the sidebar and carries on where it stopped."
+ ],
+ [
+ "Approval interrupt",
+ "The simulated purchase tool calls interrupt and hands the question back to the user. The graph does not continue until the person answers."
+ ],
+ [
+ "Streamed answer",
+ "The reply streams into the chat and the run is saved to the same thread."
+ ]
+ ]
+ },
+ {
+ "h": "What's in it",
+ "bullets": [
+ "**Separate conversations.** Every chat is a thread with its own history, listed in the sidebar and reopenable.",
+ "**PDF question answering.** Upload a document and the agent can retrieve from it; the index is built on upload with FAISS.",
+ "**Five tools.** Web search, calculator, current weather, stock quote and the PDF retriever.",
+ "**Approval before a purchase.** Buying shares is simulated, and the tool stops on a LangGraph interrupt until the user says yes.",
+ "**Streamed replies.** Answers arrive as they are generated rather than all at once."
+ ]
+ },
+ {
+ "h": "Limits worth knowing",
+ "note": [
+ "The live deployment is not linked here because it currently fails on the first message: a plain hello returns a raw openai.BadRequestError traceback, which Streamlit shows to the visitor. The repo is what the sections above describe.",
+ "Web search needs a Tavily key. Without one the tool is still registered, but it answers that search is unavailable instead of searching.",
+ "The purchase tool is a simulation. It records a decision; it never places a real order.",
+ "The model is whatever the deployment's environment provides. The code tries a local Ollama model first, then a keyless endpoint, then Grok, Mistral, OpenAI or Gemini depending on which key is set, so behaviour differs between deployments.",
+ "Stock quotes come from Alpha Vantage's free tier, which is rate limited."
+ ]
+ },
+ {
+ "h": "Tech stack",
+ "bullets": [
+ "**LangGraph.** The agent graph, the tool-calling loop and the interrupt.",
+ "**Streamlit.** The chat interface, the sidebar threads and the file upload.",
+ "**FAISS.** The vector index for uploaded PDFs.",
+ "**SQLite.** Thread checkpoints, through LangGraph's SqliteSaver.",
+ "**Tavily, Alpha Vantage, OpenWeather.** The live data behind the search, stock and weather tools."
+ ]
+ }
+ ],
+ "cardPendingLabel": null,
+ "cardDesc": "A LangGraph agent in Streamlit: a memory per conversation, answers from uploaded PDFs, tools for search, maths, weather and stocks, and a human approval step before a simulated stock purchase.",
+ "cardTags": [
+ "LangGraph",
+ "FAISS",
+ "Streamlit"
+ ],
+ "mono": "MM",
+ "cardBadge": "built",
+ "chip": "Source only",
+ "timeLabel": "On GitHub",
+ "playAria": "Open the MemoryMind repository"
+ },
+ {
  "slug": "work-tripmate",
  "grad": "grad-8",
  "label": "AI Agents",
