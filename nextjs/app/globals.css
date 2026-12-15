@@ -419,6 +419,7 @@ button.social-option{background:var(--surface);}
 .grad-6{background:linear-gradient(135deg,#bc4e9c,#f80759);}
 .grad-7{background:linear-gradient(135deg,#0b486b,#00b4db);}
 .grad-8{background:linear-gradient(135deg,#062a3a,#0e5a8a,#1d9bd1);}
+.grad-9{background:linear-gradient(135deg,#1b1035,#4c1d95,#7c3aed);}
 .thumb-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
 .thumb-scrim{position:absolute;inset:0;z-index:1;background:rgba(12,11,10,.28);}
 .thumb-mono{
