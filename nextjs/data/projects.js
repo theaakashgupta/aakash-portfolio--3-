@@ -564,7 +564,7 @@ export const projects = [
       "Tailwind",
       "Recharts"
     ],
-    "demo": null,
+    "demo": "https://smart-business-system-nu.vercel.app/",
     "github": "https://github.com/theaakashgupta/vyaparsathi",
     "also": "Smart India Hackathon submission",
     "sections": [
@@ -645,9 +645,9 @@ export const projects = [
     ],
     "mono": "VS",
     "cardBadge": "built",
-    "chip": "Source code",
-    "timeLabel": "On GitHub",
-    "playAria": ""
+    "chip": "▶ Live demo",
+    "timeLabel": "Open app",
+    "playAria": "Watch demo of VyaparSathi"
   }
 ];
 
