@@ -553,8 +553,8 @@ export const projects = [
     "grad": "grad-7",
     "label": "Full Stack",
     "title": "VyaparSathi — Business OS",
-    "summary": "A shop app for Indian retailers: billing typed or spoken in Hindi and Hinglish, inventory with low-stock alerts, customer credit, sales and analytics, plus an assistant that answers questions from the shop's own numbers.",
-    "desc": "A React and FastAPI app for small shops — billing with voice input, inventory, customer credit, sales, analytics and an assistant that answers from the shop's own data, on PostgreSQL.",
+    "summary": "A shop app for Indian retailers: billing typed in Hindi and Hinglish, inventory with low-stock alerts, customer credit, sales and analytics, plus an assistant that answers questions from the shop's own numbers.",
+    "desc": "A React and FastAPI app for small shops — billing with Hindi and Hinglish order entry, inventory, customer credit, sales, analytics and an assistant that answers from the shop's own data, on PostgreSQL.",
     "status": "built",
     "tags": [
       "React",
@@ -587,7 +587,7 @@ export const projects = [
         "h": "What's in the app",
         "bullets": [
           "**Billing** — search by product name, SKU or variant, set a discount, apply tax, take Cash, UPI, Card or Pay Later, hold a bill, then generate the invoice.",
-          "**Speak to Bill** — build the same bill from a spoken line in Hindi, Hinglish or English; the sentence is parsed into items and quantities before the bill is made.",
+          "**Hindi and Hinglish order entry** — type the order the way it is said at the counter, like \"do packet biscuit bech do\", and it is matched to the products, variants and quantities, with a preview total before the items go on the bill.",
           "**Inventory** — products and variants, stock adjustments and low-stock alerts; a sale reduces stock.",
           "**Customers and credit** — a record per customer with the credit balance and the payments against it.",
           "**Sales** — the invoice list, recording a payment against a bill, and sharing an invoice over WhatsApp.",
@@ -610,14 +610,13 @@ export const projects = [
         "h": "Limits worth knowing",
         "note": [
           "The front end is on Vercel's free plan and the API on Render's free tier, which sleeps when idle, so the first request after a quiet spell can take up to a minute to wake.",
-          "Voice billing depends on the speech-to-text service behind the app. When that service is unavailable, typed product search still builds the same bill."
         ]
       },
       {
         "h": "Tech stack",
         "bullets": [
           "**React 18 + Vite** — the single-page front end, built and hosted on Vercel.",
-          "**FastAPI** — the REST API: auth, businesses, products, sales, customers, analytics, assistant and voice routes.",
+          "**FastAPI** — the REST API: auth, businesses, products, sales, customers, analytics and assistant routes.",
           "**PostgreSQL on Supabase** — businesses, products and variants, customers, sales and payments.",
           "**Email and Google sign-in** — with each business's data kept separate from every other business."
         ],
