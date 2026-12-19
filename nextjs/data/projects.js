@@ -20,7 +20,7 @@ export const projects = [
       "FastAPI",
       "PostgreSQL"
     ],
-    "demo": "https://tripmate-ai-with-mcp-1.onrender.com/",
+    "demo": "https://tripmatetravel.vercel.app/",
     "github": "https://github.com/theaakashgupta/tripmate-ai-with-mcp",
     "also": "tripmate-ai-with-mcp",
     "sections": [
@@ -98,7 +98,7 @@ export const projects = [
       {
         "h": "Limits worth knowing",
         "note": [
-          "The app is on Render's free tier, so the first visit after a quiet spell sits on the wake-up screen for about 30 to 40 seconds. The plan itself took about two minutes in my test.",
+          "The UI is on Vercel, so the page loads immediately; the API is on Render's free tier, which sleeps after 15 minutes without traffic, and a scheduled workflow pings it every 10 minutes to keep it awake. When it is asleep the first request waits about 30 to 40 seconds. The plan itself takes one to two minutes.",
           "Booking runs in a simulated mode by default, so the prices in the booking panel are invented by the simulated provider. Its total on my test was 493.12 INR, which is not a real fare and does not match the itinerary's own 27,000 INR estimate. Live prices need BOOKING_PROVIDER_MODE=playwright, which drives Google Flights and Booking.com in a real browser.",
           "The itinerary, budget and hotel text is written by the model, so treat it as a draft. One run listed the same hotel twice.",
           "AviationStack's quota is monthly, so fare lookups start failing with usage_limit_reached once it is spent."
@@ -109,13 +109,14 @@ export const projects = [
         "bullets": [
           "**LangGraph.** The workflow: a StateGraph of planning, flight, hotel, weather, itinerary and options agents, followed by the approval, booking, cancellation and receipt steps.",
           "**MCP.** Three tool servers: Tavily's remote endpoint, a local AviationStack server, and a custom weather server.",
-          "**FastAPI.** The API and the page that shows the plan.",
+          "**FastAPI.** The API behind the UI.",
           "**PostgreSQL.** Trip threads, booking records and their status.",
           "**Groq.** The model behind the agents.",
-          "**Playwright.** Optional live booking. Reads real fares and rates and walks the checkout as far as the payment page."
+          "**Playwright.** Optional live booking. Reads real fares and rates and walks the checkout as far as the payment page.",
+          "**Next.js on Vercel.** The interface, a separate app from the API, which runs on Render."
         ],
         "p_after": [
-          "Every step is shown in the app as it runs: the request understood, flights searched, hotels searched, weather checked, itinerary written, options compared."
+          "Each run reports its stages — the request understood, flights searched, hotels searched, weather checked, itinerary written, options compared — and the app shows them with the finished plan. The API answers in one response rather than streaming, so while a run is in flight the page shows a live elapsed clock instead of pretending to know which stage it has reached."
         ]
       }
     ],
