@@ -237,6 +237,111 @@ export const projects = [
     "playAria": "Open the MemoryMind repository"
   },
   {
+    "slug": "work-ai-video-assistant",
+    "grad": "grad-2",
+    "label": "Speech + RAG",
+    "title": "AI Video Assistant: Transcript, Summary and Chat from a Video",
+    "summary": "Paste a video link and the app turns it into a transcript, a summary with action items and decisions, flashcards and a chat that answers from what was actually said. Whisper for the audio, Gemini for the writing, retrieval for the questions.",
+    "desc": "A Next.js and FastAPI app that takes a YouTube link or a local file, transcribes it with Whisper, summarises it with Gemini in a single call, and answers questions about the transcript from a Chroma retrieval chain.",
+    "status": "built",
+    "tags": [
+      "Next.js",
+      "FastAPI",
+      "Whisper",
+      "Gemini",
+      "LangChain"
+    ],
+    "demo": null,
+    "github": null,
+    "also": "AI Video Assistant",
+    "sections": [
+      {
+        "h": "Overview",
+        "p": [
+          "A recorded meeting or lecture already contains everything worth knowing. Getting it out means listening again, writing it down, and then deciding what mattered: three passes over the same hour.",
+          "This app does those passes in one run. It pulls the audio from a YouTube link or a local file, transcribes it with Whisper, and sends the transcript through a single Gemini call that returns the title, the summary, the action items, the decisions and the open questions together. The transcript stays in memory, so flashcards and a chat are built on the same run.",
+          "The frontend is Next.js, the pipeline is Python behind FastAPI, and the interface is built around the four things people do with a recording: read it, skim it, revise it, ask it something."
+        ]
+      },
+      {
+        "h": "The problem",
+        "bullets": [
+          "**Recordings are long and the useful part is short.** An hour of talking usually comes down to a few decisions and a list of things to do.",
+          "**Notes are written by whoever was paying attention.** Everything said is in the transcript; only some of it reaches the notes.",
+          "**Searching a video means scrubbing.** There is no way to ask a recording a question.",
+          "**Most transcription tools stop at text.** A wall of transcript is not a summary, and it is not something you can revise from."
+        ]
+      },
+      {
+        "h": "How it works",
+        "flow": [
+          [
+            "Input",
+            "A YouTube URL or the path to a file on the machine, plus a language choice of english or hinglish."
+          ],
+          [
+            "Audio",
+            "yt-dlp downloads the audio for a YouTube link; a local file is read directly. pydub slices it into pieces the transcriber can take."
+          ],
+          [
+            "Transcription",
+            "Whisper transcribes each piece locally, and the hinglish path sends the same pieces to Sarvam's speech-to-text-translate API, which returns English for mixed Hindi and English speech."
+          ],
+          [
+            "Analysis",
+            "One Gemini call returns the title, the summary, the action items, the key decisions and the open questions together, so a run costs a single request instead of five."
+          ],
+          [
+            "Session",
+            "The transcript is kept in memory and a Chroma index is built from it. Flashcards and chat both answer from that index."
+          ]
+        ]
+      },
+      {
+        "h": "What it does",
+        "bullets": [
+          "**Transcript from a link.** A YouTube URL goes straight in; nothing has to be downloaded by hand first.",
+          "**Four views of one run.** Transcription, summarisation, flashcards and a chat over the recording.",
+          "**Structure, not just text.** The summary comes back with action items, key decisions and open questions separated out.",
+          "**Answers from the recording.** The chat retrieves the relevant part of the transcript first and answers from it, rather than from the model's memory.",
+          "**One run at a time.** Whisper and the embeddings are heavy on CPU and memory, so the API holds a lock and refuses a second analysis while one is running instead of degrading both."
+        ]
+      },
+      {
+        "h": "Limits worth knowing",
+        "note": [
+          "The demo runs from my own machine and is available on request. It is not a hosted deployment, and the screenshots on this page are from a real run.",
+          "YouTube is the fragile part. The audio is fetched through yt-dlp from whatever network the backend runs on, and YouTube blocks datacenter IPs, so the same link that works from a laptop fails from most cloud hosts. That is why the app runs locally instead of being deployed.",
+          "Flashcards and chat live in an in-memory session, so restarting the backend clears earlier runs, and the session list is capped at 20.",
+          "A run takes a minute or two: the audio downloads, transcribes, then passes through the model. Long recordings take proportionally longer."
+        ]
+      },
+      {
+        "h": "Tech stack",
+        "bullets": [
+          "**Next.js** — the interface: the input, the language switch and the four result tabs.",
+          "**FastAPI** — four endpoints: health, analyze, flashcards and chat.",
+          "**Whisper** — local transcription, with Sarvam's speech-to-text-translate API on the hinglish path.",
+          "**yt-dlp and pydub** — audio download and slicing.",
+          "**Gemini** — the single analysis call behind the title, summary, action items, decisions and questions.",
+          "**LangChain and Chroma** — the retrieval chain behind the chat, embedding the transcript with all-MiniLM-L6-v2."
+        ]
+      }
+    ],
+    "cardPendingLabel": "Demo on request",
+    "cardDesc": "Paste a YouTube link and get a transcript, a summary with action items and decisions, flashcards and a chat that answers from the recording. Whisper for the audio, Gemini for the writing.",
+    "cardTags": [
+      "Next.js",
+      "FastAPI",
+      "Whisper"
+    ],
+    "mono": "AV",
+    "cardBadge": "built",
+    "chip": "Demo on request",
+    "timeLabel": "On request",
+    "playAria": "Ask for a run of AI Video Assistant"
+  },
+  {
     "slug": "work-multi-agent-research",
     "grad": "grad-1",
     "label": "AI Research System",
