@@ -111,7 +111,7 @@ export default function ProjectView({ project }) {
               )}
               {!project.demo && !project.github && (
                 <span className="hero-btn ghost" aria-disabled="true">
-                  Repo &amp; demo link coming soon
+                  {project.cardPendingLabel || 'Repo & demo link coming soon'}
                 </span>
               )}
             </div>
