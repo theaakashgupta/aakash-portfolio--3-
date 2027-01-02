@@ -310,7 +310,7 @@ export const projects = [
       {
         "h": "Limits worth knowing",
         "note": [
-          "The demo runs from my own machine and is available on request. It is not a hosted deployment, and the screenshots on this page are from a real run.",
+          "The demo runs from my own machine and is available on request. It is not a hosted deployment.",
           "YouTube is the fragile part. The audio is fetched through yt-dlp from whatever network the backend runs on, and YouTube blocks datacenter IPs, so the same link that works from a laptop fails from most cloud hosts. That is why the app runs locally instead of being deployed.",
           "Flashcards and chat live in an in-memory session, so restarting the backend clears earlier runs, and the session list is capped at 20.",
           "A run takes a minute or two: the audio downloads, transcribes, then passes through the model. Long recordings take proportionally longer."
